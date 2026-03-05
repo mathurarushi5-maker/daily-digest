@@ -1,0 +1,36 @@
+{
+  "name": "protopack-template-default",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@10.17.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "tsc --noEmit && eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@identity/imslib": "^0.47.0",
+    "@lit/context": "^1.1.6",
+    "@spectrum-web-components/bundle": "1.11.2",
+    "@spectrum-web-components/icons-workflow": "1.11.2",
+    "@spectrum-web-components/styles": "1.11.2",
+    "@spectrum-web-components/theme": "1.11.2",
+    "@uec-labs/sidenav": "1.2.1",
+    "@unified-experience-components/account-menu": "2.0.37",
+    "@unified-experience-components/header": "1.4.37",
+    "lit": "^3.3.1",
+    "uuid": "^13.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "eslint": "^9.21.0",
+    "globals": "^15.15.0",
+    "typescript": "~5.7.2",
+    "typescript-eslint": "^8.24.1",
+    "vite": "^6.2.0",
+    "vite-plugin-checker": "^0.11.0",
+    "vite-plugin-mkcert": "^1.17.8"
+  }
+}

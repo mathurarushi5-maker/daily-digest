@@ -1,0 +1,122 @@
+---
+alwaysApply: true
+---
+
+# SWC Styling with Spectrum CSS Custom Properties
+
+Spectrum Web Components use CSS custom properties (design tokens) for styling. Unlike React Spectrum's `style()` macro, SWC components are styled using standard CSS with Spectrum tokens.
+
+## Using Spectrum tokens in Lit components
+
+```typescript
+import { LitElement, html, css } from 'lit';
+import { customElement } from 'lit/decorators.js';
+
+@customElement('my-component')
+export class MyComponent extends LitElement {
+  static styles = css`
+    :host {
+      display: block;
+      padding: var(--spectrum-spacing-400);       /* 32px */
+      background: var(--spectrum-gray-50);
+    }
+    .card {
+      border-radius: var(--spectrum-corner-radius-100);
+      padding: var(--spectrum-spacing-300);       /* 24px */
+      gap: var(--spectrum-spacing-200);           /* 16px */
+    }
+  `;
+}
+```
+
+## Common spacing tokens
+
+| Token | Value | Use |
+|-------|-------|-----|
+| `--spectrum-spacing-50` | 2px | Tight spacing |
+| `--spectrum-spacing-75` | 4px | Minimal gap |
+| `--spectrum-spacing-100` | 8px | Small gap |
+| `--spectrum-spacing-200` | 16px | Standard padding |
+| `--spectrum-spacing-300` | 24px | Section spacing |
+| `--spectrum-spacing-400` | 32px | Large padding |
+| `--spectrum-spacing-500` | 40px | Extra large |
+
+## Color tokens
+
+Use semantic color tokens, not hardcoded values:
+
+```css
+/* Background layers */
+var(--spectrum-gray-25)   /* lightest background */
+var(--spectrum-gray-50)   /* default background */
+var(--spectrum-gray-75)   /* elevated background */
+var(--spectrum-gray-100)  /* tool background */
+
+/* Text */
+var(--spectrum-gray-800)  /* primary text */
+var(--spectrum-gray-700)  /* secondary text */
+
+/* Semantic */
+var(--spectrum-accent-color-400)
+var(--spectrum-negative-color-400)
+var(--spectrum-positive-color-400)
+var(--spectrum-informative-color-400)
+var(--spectrum-notice-color-400)
+```
+
+## Typography tokens
+
+```css
+/* Font sizes */
+var(--spectrum-font-size-50)    /* 11px - detail */
+var(--spectrum-font-size-75)    /* 12px - small */
+var(--spectrum-font-size-100)   /* 14px - body */
+var(--spectrum-font-size-200)   /* 16px - title */
+var(--spectrum-font-size-300)   /* 18px - large title */
+
+/* Font weights */
+var(--spectrum-regular-font-weight)     /* 400 */
+var(--spectrum-medium-font-weight)      /* 500 */
+var(--spectrum-bold-font-weight)        /* 700 */
+var(--spectrum-extra-bold-font-weight)  /* 800 */
+```
+
+## Component-specific token overrides
+
+Override tokens at the `:host` level for scoped changes:
+
+```css
+:host {
+  --spectrum-button-border-radius: 2px;
+}
+```
+
+Or use `Theme.registerThemeFragment()` for app-wide overrides:
+
+```typescript
+import { Theme } from '@spectrum-web-components/theme';
+
+Theme.registerThemeFragment('app-overrides', 'app', css`
+  :host {
+    --spectrum-button-border-radius: 2px;
+  }
+`);
+```
+
+## sp-theme as block element
+
+`sp-theme` is inline by default. Make it block for full-page apps:
+
+```css
+sp-theme {
+  display: block;
+  min-height: 100vh;
+}
+```
+
+## Layout patterns
+
+- Use CSS grid for top-level page layout
+- Use flexbox for component-level layout
+- Use Spectrum spacing tokens for all gaps, padding, margins
+- Never hardcode pixel values when a token exists
