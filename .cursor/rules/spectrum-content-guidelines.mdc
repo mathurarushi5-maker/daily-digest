@@ -1,0 +1,70 @@
+---
+description: Spectrum voice, tone, grammar, inclusivity, and messaging rules. Applies to UI strings, error messages, button labels, help text, dialog content, notifications, form labels and placeholders.
+alwaysApply: false
+---
+
+# Spectrum content guidelines
+
+These rules summarize Spectrum guidance for voice and tone, grammar, inclusive writing, readability, visuals, terminology, error messaging, and onboarding content.
+
+## Quick checklist (hard constraints)
+
+- Use sentence case. Do not use exclamation points, emojis, ampersands, plus signs, or decorative punctuation.
+- Address the user in second person and prefer active voice.
+- Keep copy concise: one or two short sentences for toasts and errors; labels should be brief action verbs.
+- Target roughly sixth-grade readability.
+- Spell out zero through nine; use numerals for 10+, currency, and timestamps. Insert commas in large numbers.
+- Reuse terminology from the in-product word list. Do not coin new terms.
+- Choose one tone using the decision tree below and keep it consistent within a flow.
+- When UI is involved, map messages to the correct SWC component per the component mapping for messages.
+- Avoid directional language; structure instructions by steps rather than by position.
+
+## Tone selection decision tree
+
+```
+If critical error/data loss risk -> Supportive tone
+If routine task/instruction -> Instructive tone
+If achievement/success -> Motivational tone
+If waiting/processing -> Reassuring tone
+If general interaction -> Helpful tone
+```
+
+## Component mapping for messages
+
+```
+- Critical errors (data loss, security) -> sp-alert-dialog with variant="negative"
+- Success messages -> sp-toast with variant="positive"
+- Warnings -> sp-alert-banner with variant="warning"
+- Info/tips -> sp-alert-banner with variant="info"
+- Field validation -> sp-help-text in negative-help-text slot
+- System status -> sp-alert-banner at page level
+```
+
+## Copy templates
+
+Success toast:
+```
+{Outcome in past tense}. {Optional next step}.
+```
+
+Error:
+```
+What happened: {plain-language issue}.
+What you can do: {next step}. {Optional brief cause or context}.
+```
+
+Confirmation dialog:
+```
+Title: {Action}
+Body: This {action} can't be undone. {One-clause impact}.
+Primary: {Action}
+Secondary: Cancel
+```
+
+## PR checklist
+
+- Sentence case, second person, active voice.
+- No banned punctuation/emoji.
+- Tone matches the decision tree; consistent within the flow.
+- Uses SWC components per the mapping when UI is involved.
+- Concise length: labels <= 4 words; toasts/errors <= 2 short sentences.

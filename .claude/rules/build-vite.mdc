@@ -1,0 +1,41 @@
+---
+description: Build system
+globs:
+alwaysApply: false
+---
+# Build Tools Rules
+
+## Vite Build Tool Requirements
+
+### Required: Use Vite as Build Tool
+All new web projects must use Vite as the build tool and development server.
+
+### Required: Vite Configuration File
+Projects must include a properly configured Vite configuration file (`vite.config.ts`).
+
+### Required: Vite Scripts in Package.json
+Package.json must include standard Vite scripts:
+
+```json
+{
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  }
+}
+```
+
+### Required: Use Vite for Static Asset Handling
+Use Vite's built-in static asset handling:
+
+```typescript
+new URL('./img.png', import.meta.url)
+```
+
+### Required: Node.js Version Compatibility
+Vite requires Node.js version 18+ or 20+.
+
+## References
+- [Vite Documentation](https://vitejs.dev/guide)
+- [Vite Config Reference](https://vitejs.dev/config)

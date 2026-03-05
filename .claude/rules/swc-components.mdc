@@ -1,0 +1,153 @@
+---
+alwaysApply: true
+---
+
+## Rule: Use Spectrum Web Components across all screens
+
+All UI built in this project must use Spectrum Web Components (`@spectrum-web-components/*`) with the `spectrum-two` theme rather than raw HTML controls or third-party UI kits.
+
+References:
+
+- Spectrum Web Components Storybook: https://opensource.adobe.com/spectrum-web-components/storybook/
+- SWC version: `@spectrum-web-components` **1.11.2**
+
+### Theme setup (required)
+
+Always wrap the app in `<sp-theme>` with `system="spectrum-two"`:
+
+```html
+<sp-theme system="spectrum-two" color="light" scale="medium">
+  <app-root></app-root>
+</sp-theme>
+```
+
+Import both color fragments so runtime switching works without network fetches:
+
+```typescript
+import '@spectrum-web-components/theme/sp-theme.js';
+import '@spectrum-web-components/theme/spectrum-two/theme-light.js';
+import '@spectrum-web-components/theme/spectrum-two/theme-dark.js';
+import '@spectrum-web-components/theme/spectrum-two/scale-medium.js';
+```
+
+### Base component set (must-use)
+
+Use only these components unless there is a strong justification to add a new SWC component.
+
+- Buttons and actions
+  - `sp-button`, `sp-action-button`, `sp-button-group`, `sp-action-group`
+- Menus and selection
+  - `sp-action-menu`, `sp-menu`, `sp-menu-item`, `sp-menu-group`, `sp-menu-divider`
+  - `sp-picker`, `sp-combobox`
+- Forms
+  - `sp-textfield`, `sp-number-field`, `sp-search`, `sp-checkbox`, `sp-radio`, `sp-radio-group`, `sp-switch`, `sp-slider`, `sp-field-label`, `sp-field-group`, `sp-help-text`
+- Overlays and dialogs
+  - `sp-overlay`, `sp-dialog`, `sp-dialog-base`, `sp-alert-dialog`, `sp-popover`, `sp-tooltip`, `sp-tray`, `overlay-trigger`
+- Navigation
+  - `sp-tabs`, `sp-tab`, `sp-tab-panel`, `sp-sidenav`, `sp-sidenav-item`, `sp-top-nav`, `sp-breadcrumbs`
+- Data display
+  - `sp-table`, `sp-table-head`, `sp-table-head-cell`, `sp-table-body`, `sp-table-row`, `sp-table-cell`
+  - `sp-badge`, `sp-status-light`, `sp-meter`, `sp-progress-bar`, `sp-progress-circle`
+- Content
+  - `sp-card`, `sp-accordion`, `sp-accordion-item`, `sp-divider`, `sp-avatar`, `sp-tags`, `sp-tag`
+- Notifications
+  - `sp-toast`, `sp-alert-banner`
+- Icons
+  - `sp-icon-*` from `@spectrum-web-components/icons-workflow`
+
+Don't use emojis instead of icons, even if the icon doesn't exist.
+
+### Use built-in component attributes instead of custom implementations
+
+Always check the component's available attributes before implementing custom logic. Many common UI patterns are already handled.
+
+```html
+<!-- Don't manually implement loading states -->
+<!-- sp-button has a built-in pending attribute -->
+<sp-button variant="accent" pending>Saving...</sp-button>
+
+<!-- Don't manually implement validation states -->
+<!-- sp-textfield has built-in invalid/valid attributes -->
+<sp-textfield label="Email" invalid>
+  <sp-help-text slot="negative-help-text">Invalid email address.</sp-help-text>
+</sp-textfield>
+```
+
+#### Before implementing custom logic, check if the component has attributes for:
+
+- Loading/pending states (`pending`)
+- Validation (`invalid`, `valid`, `required`)
+- Accessibility (`label`, `aria-label`)
+- Visual states (`variant`, `size`, `quiet`)
+- Interactive states (`disabled`, `readonly`)
+
+### Imports
+
+Always use `.js` extension on SWC imports. Import individual components, not the bundle, for production:
+
+```typescript
+import '@spectrum-web-components/button/sp-button.js';
+import '@spectrum-web-components/textfield/sp-textfield.js';
+import '@spectrum-web-components/theme/sp-theme.js';
+```
+
+### Dialog patterns (three-layer requirement)
+
+`sp-dialog` does NOT manage its own open/close state, centering, or backdrop. Use the three-layer pattern:
+
+```html
+<!-- Declarative: overlay-trigger for simple cases -->
+<overlay-trigger type="modal" receives-focus="auto">
+  <sp-button slot="trigger">Open dialog</sp-button>
+  <sp-dialog slot="click-content" dismissable size="m">
+    <h2 slot="heading">Title</h2>
+    <p>Content</p>
+    <sp-button slot="button" variant="secondary" treatment="outline">Cancel</sp-button>
+    <sp-button slot="button" variant="accent">Confirm</sp-button>
+  </sp-dialog>
+</overlay-trigger>
+
+<!-- Programmatic: sp-overlay + sp-dialog-base + sp-dialog -->
+<sp-overlay ?open=${this._dialogOpen} type="modal" @sp-closed=${this._onClose}>
+  <sp-dialog-base underlay dismissable>
+    <sp-dialog size="s">
+      <h2 slot="heading">Confirm</h2>
+      <p>Are you sure?</p>
+      <sp-button slot="button" variant="accent">OK</sp-button>
+    </sp-dialog>
+  </sp-dialog-base>
+</sp-overlay>
+```
+
+**Shadow DOM constraint:** `sp-overlay` dispatches `slottable-request` (non-composed). Place `sp-overlay` in light DOM, not inside a component's shadow DOM `render()`.
+
+### Lit framework patterns
+
+- Use `@customElement`, `@property`, `@state`, `@query` decorators
+- Use `css` tagged template for component styles with Spectrum CSS custom properties
+- Use `.value` property binding (not attribute binding) for form controls
+- Listen for `input` (live) or `change` (commit) events, read values from `e.target` properties
+- Use `repeat()` directive for keyed lists of SWC components
+
+### Do
+
+- Build UIs with the components above and style with Spectrum CSS custom properties (`var(--spectrum-spacing-400)`)
+- Use `overlay-trigger` for simple hover/click overlays
+- Use `sp-picker` for dropdown selection
+- Use `sp-table` for tabular data
+
+### Don't
+
+- Don't introduce raw HTML controls like `<button>`, `<select>`, `<table>` for primary UI
+- Don't use browser dialogs (`window.alert/confirm/prompt`)
+- Don't add third-party UI libraries for components that exist in SWC
+- Don't use `@spectrum-web-components/bundle` in production (bloats build)
+- Don't put `<sp-theme>` in every component — only at app root or for scoped overrides
+
+### PR checklist
+
+- Uses only SWC components listed above (or newly added SWC components with justification)
+- Dialog flows use overlay-trigger or sp-overlay + sp-dialog-base + sp-dialog
+- No raw HTML controls for primary UI. No browser dialogs. No new UI libraries.
+- Theme configured with `system="spectrum-two"` at app root
+- All SWC imports use `.js` extension

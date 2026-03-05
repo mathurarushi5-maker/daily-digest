@@ -1,0 +1,61 @@
+---
+description: Ensure only available Spectrum icons are used in the project
+globs: ["**/*.ts", "**/*.js"]
+alwaysApply: true
+---
+
+# Spectrum Web Components Icons Usage Rule
+
+This rule ensures that only available Spectrum icons are used throughout the project, preventing broken icon imports and maintaining consistency.
+
+## Available Icon Sources
+
+### 1. SWC Workflow Icons (primary)
+```typescript
+// Import individual icon elements for tree-shaking
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-edit.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-delete.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-add.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-close.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-more.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-settings.js';
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-search.js';
+```
+
+### 2. Usage in templates
+
+```html
+<!-- As slot inside action-button (icon-only requires label attribute) -->
+<sp-action-button label="Edit">
+  <sp-icon-edit slot="icon"></sp-icon-edit>
+</sp-action-button>
+
+<!-- Icon + text button -->
+<sp-button variant="accent">
+  <sp-icon-add slot="icon"></sp-icon-add>
+  Add item
+</sp-button>
+
+<!-- Standalone with accessible label -->
+<sp-icon-checkmark label="Complete"></sp-icon-checkmark>
+
+<!-- Standalone decorative (no label = aria-hidden) -->
+<sp-icon-checkmark></sp-icon-checkmark>
+```
+
+## Icon Usage Guidelines
+
+1. **Always import individual icon elements** - Never import the entire icons bundle
+2. **Use `.js` extension** - SWC packages require explicit `.js` extensions
+3. **Icon-only buttons MUST have a `label` attribute** - This provides the accessible name
+4. **Prefer Spectrum icons** - Only use custom SVGs when no Spectrum icon exists
+5. **Follow kebab-case naming** - Icon elements are `sp-icon-{name}` (e.g., `sp-icon-edit`, `sp-icon-file-text`)
+
+## Don't
+
+- Don't use emojis instead of icons
+- Don't import icon bundles (use individual imports)
+- Don't use third-party icon libraries (Font Awesome, etc.)
+- Don't use inline SVGs when a Spectrum icon exists
+- Don't forget the `label` attribute on icon-only buttons

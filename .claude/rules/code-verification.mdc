@@ -1,0 +1,41 @@
+---
+description: Code verification and quality checks
+alwaysApply: true
+---
+
+# Code Verification Rules
+
+## Required: Verify All Code Changes
+
+After making any code changes, you must verify the changes by running linting and build commands to ensure code quality and prevent breaking changes.
+
+### Run Verification Commands
+
+Whenever you make code changes, you MUST:
+
+1. **Run the linter** to check for code quality issues:
+   ```bash
+   pnpm lint
+   ```
+
+2. **Run the build** to verify the code compiles correctly:
+   ```bash
+   pnpm build
+   ```
+
+### Fix All Issues
+
+You MUST fix all issues exposed by these verification commands before considering the task complete:
+
+- Fix all linting errors
+- Fix all build errors
+- Re-run the commands after fixing to ensure all issues are resolved
+
+### When to Run Verification
+
+Run verification commands after:
+- Creating new files or components
+- Modifying existing code
+- Refactoring code
+- Changing dependencies or configuration
+- Any other code changes that could affect the build or code quality

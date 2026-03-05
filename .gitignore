@@ -25,3 +25,14 @@ dist-ssr
 # SSL Certificates
 certs/
 *.pem
+
+# Force-include AI tool config (global gitignores often exclude these)
+!.agents/
+!.claude/
+!.codex/
+!.cursor/
+!.vscode/
+!.awesome/
+!.mcp.json
+!CLAUDE.md
+!AGENTS.md

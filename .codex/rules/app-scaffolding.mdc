@@ -1,0 +1,202 @@
+---
+description: How to add pages, components, and routes in this Lit + SWC project
+alwaysApply: true
+---
+
+# App Scaffolding Patterns
+
+This project uses hash-based routing with Lit components and Spectrum Web Components. Follow these patterns when building the app.
+
+## Project structure
+
+```
+src/
+  main.ts                    # Entry point — mounts <ims-provider> → <app-root>
+  index.css                  # Global styles
+  components/
+    App.ts                   # App shell — header, sidenav, routing, theme
+    HomeContent.ts           # Route: #home (default)
+    MyContent.ts             # Route: #my-content
+    [NewPage].ts             # Add new pages here
+  contexts/
+    IMSContext.ts             # Lit Context definition for IMS
+    IMSProvider.ts            # Provides IMS to component tree
+  styles/
+    typography.css.ts         # Shared typography tokens (import in page components)
+  utils/
+    IMS.ts                    # IMS authentication singleton
+```
+
+## Adding a new page/route
+
+### Step 1: Create the page component
+
+Duplicate an existing page (e.g., `HomeContent.ts`) and customize:
+
+```typescript
+// src/components/SettingsPage.ts
+import { LitElement, html, css } from "lit";
+import { customElement, state } from "lit/decorators.js";
+import "@spectrum-web-components/bundle/elements.js";
+import typography from "../styles/typography.css.js";
+
+@customElement("settings-page")
+export class SettingsPage extends LitElement {
+  static override styles = [
+    typography,
+    css`
+      :host {
+        display: block;
+      }
+      .form-section {
+        display: flex;
+        flex-direction: column;
+        gap: var(--spectrum-spacing-200);
+        max-width: 480px;
+      }
+    `,
+  ];
+
+  @state() private _name = "";
+
+  override render() {
+    return html`
+      <h1>Settings</h1>
+      <div class="form-section">
+        <sp-textfield
+          label="Display name"
+          .value=${this._name}
+          @input=${(e: Event) => {
+            this._name = (e.target as HTMLInputElement & { value: string }).value;
+          }}
+        ></sp-textfield>
+        <sp-button variant="accent" @click=${this._save}>Save</sp-button>
+      </div>
+    `;
+  }
+
+  private _save() {
+    // save logic
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "settings-page": SettingsPage;
+  }
+}
+```
+
+### Step 2: Register the route in App.ts
+
+1. **Import the component** at the top of `App.ts`:
+```typescript
+import "./SettingsPage.js";
+```
+
+2. **Add to the route switch** in `renderRouteContent()`:
+```typescript
+private renderRouteContent() {
+  switch (this.currentRoute) {
+    case "settings":
+      return html`<settings-page></settings-page>`;
+    case "my-content":
+      return html`<my-content></my-content>`;
+    case "home":
+    default:
+      return html`<home-content></home-content>`;
+  }
+}
+```
+
+3. **Add to the sidenav**:
+```html
+<ue-sidenav-item id="settings" label="Settings" href="#settings">
+  <sp-icon-settings slot="icon"></sp-icon-settings>
+</ue-sidenav-item>
+```
+
+Don't forget to import the icon: `import "@spectrum-web-components/icons-workflow/icons/sp-icon-settings.js";`
+
+## Creating a reusable component (not a page)
+
+Place in `src/components/` with a descriptive name. Use kebab-case for the element name:
+
+```typescript
+// src/components/UserCard.ts
+import { LitElement, html, css } from "lit";
+import { customElement, property } from "lit/decorators.js";
+import "@spectrum-web-components/card/sp-card.js";
+import "@spectrum-web-components/avatar/sp-avatar.js";
+
+@customElement("user-card")
+export class UserCard extends LitElement {
+  static override styles = css`
+    :host {
+      display: block;
+    }
+  `;
+
+  @property() name = "";
+  @property() email = "";
+  @property() avatar = "";
+
+  override render() {
+    return html`
+      <sp-card heading=${this.name} subheading=${this.email}>
+        <sp-avatar slot="cover-photo" src=${this.avatar} label=${this.name}></sp-avatar>
+      </sp-card>
+    `;
+  }
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    "user-card": UserCard;
+  }
+}
+```
+
+Then import where needed: `import "../components/UserCard.js";`
+
+## Component checklist
+
+Every new component should:
+
+- [ ] Use `@customElement("kebab-case-name")` decorator
+- [ ] Include `declare global { interface HTMLElementTagNameMap }` block
+- [ ] Import SWC components individually (not from bundle in production)
+- [ ] Use `.js` extension on all local imports
+- [ ] Import `typography` shared styles for page-level components
+- [ ] Use `@state()` for internal state, `@property()` for public API
+- [ ] Use Spectrum CSS tokens for spacing/color (not hardcoded values)
+- [ ] Set `:host { display: block; }` in styles
+
+## Adding shared styles
+
+For styles reused across multiple components, add a `css` tagged template in `src/styles/`:
+
+```typescript
+// src/styles/layout.css.ts
+import { css } from "lit";
+
+export const cardGrid = css`
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--spectrum-spacing-300);
+  }
+`;
+```
+
+Then import and spread: `static override styles = [typography, cardGrid, css`...`];`
+
+## Routing pattern
+
+This app uses **hash-based routing** (`#home`, `#settings`, etc.):
+- `window.location.hash` determines the current route
+- `App.ts` listens for `hashchange` events
+- Navigation links use `href="#route-name"`
+- The sidenav `active-id` highlights the current route
+
+No router library is needed for prototyping. If the app grows complex, consider a lightweight router like `@vaadin/router`.
