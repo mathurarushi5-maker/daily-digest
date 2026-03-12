@@ -126,8 +126,7 @@ Place in `src/components/` with a descriptive name. Use kebab-case for the eleme
 // src/components/UserCard.ts
 import { LitElement, html, css } from "lit";
 import { customElement, property } from "lit/decorators.js";
-import "@spectrum-web-components/card/sp-card.js";
-import "@spectrum-web-components/avatar/sp-avatar.js";
+import "@spectrum-web-components/bundle/elements.js";
 
 @customElement("user-card")
 export class UserCard extends LitElement {
@@ -165,7 +164,7 @@ Every new component should:
 
 - [ ] Use `@customElement("kebab-case-name")` decorator
 - [ ] Include `declare global { interface HTMLElementTagNameMap }` block
-- [ ] Import SWC components individually (not from bundle in production)
+- [ ] Import SWC components via `@spectrum-web-components/bundle/elements.js`
 - [ ] Use `.js` extension on all local imports
 - [ ] Import `typography` shared styles for page-level components
 - [ ] Use `@state()` for internal state, `@property()` for public API

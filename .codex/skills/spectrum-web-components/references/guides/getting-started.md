@@ -15,23 +15,13 @@ npm install
 
 ## 2. Install Spectrum Web Components
 
-Always install `@spectrum-web-components/theme`. Then add individual components as needed.
+Install `@spectrum-web-components/theme` and `@spectrum-web-components/bundle` for bundle-only component imports.
 
 ```bash
-npm install @spectrum-web-components/theme
-npm install \
-  @spectrum-web-components/button \
-  @spectrum-web-components/textfield \
-  @spectrum-web-components/checkbox \
-  @spectrum-web-components/picker \
-  @spectrum-web-components/toast \
-  @spectrum-web-components/dialog \
-  @spectrum-web-components/overlay
+npm install @spectrum-web-components/theme @spectrum-web-components/bundle
 ```
 
-Each package follows the pattern `@spectrum-web-components/<component-name>`.
-
-> **Do not use `@spectrum-web-components/bundle` in production.** It imports every SWC component and will bloat your build.
+Use `@spectrum-web-components/bundle/elements.js` for SWC component imports in this repository.
 
 ## 3. TypeScript configuration
 
@@ -94,8 +84,7 @@ import './app-root.js';
 ```typescript
 import { LitElement, html, css } from 'lit';
 import { customElement, state } from 'lit/decorators.js';
-import '@spectrum-web-components/button/sp-button.js';
-import '@spectrum-web-components/textfield/sp-textfield.js';
+import '@spectrum-web-components/bundle/elements.js';
 
 @customElement('app-root')
 export class AppRoot extends LitElement {

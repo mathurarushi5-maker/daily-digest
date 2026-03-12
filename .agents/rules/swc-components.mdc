@@ -83,12 +83,17 @@ Always check the component's available attributes before implementing custom log
 
 ### Imports
 
-Always use `.js` extension on SWC imports. Import individual components, not the bundle, for production:
+Always use `.js` extension on SWC imports. For SWC components, use the bundle-only import:
 
 ```typescript
-import '@spectrum-web-components/button/sp-button.js';
-import '@spectrum-web-components/textfield/sp-textfield.js';
+import '@spectrum-web-components/bundle/elements.js';
 import '@spectrum-web-components/theme/sp-theme.js';
+```
+
+Keep icons imported individually for tree-shaking:
+
+```typescript
+import '@spectrum-web-components/icons-workflow/icons/sp-icon-edit.js';
 ```
 
 ### Dialog patterns (three-layer requirement)
@@ -141,7 +146,7 @@ import '@spectrum-web-components/theme/sp-theme.js';
 - Don't introduce raw HTML controls like `<button>`, `<select>`, `<table>` for primary UI
 - Don't use browser dialogs (`window.alert/confirm/prompt`)
 - Don't add third-party UI libraries for components that exist in SWC
-- Don't use `@spectrum-web-components/bundle` in production (bloats build)
+- Don't import individual SWC component entry points like `@spectrum-web-components/button/sp-button.js`
 - Don't put `<sp-theme>` in every component — only at app root or for scoped overrides
 
 ### PR checklist

@@ -50,6 +50,8 @@ Do NOT use separate API key environment variables.
 - Use sentence case for all text (not Title Case)
 - Follow Spectrum Web Components patterns (see .agents/rules/)
 - Always use `system="spectrum-two"` on `<sp-theme>`
+- Use `@spectrum-web-components/bundle/elements.js` for SWC component imports (bundle-only policy)
+- Keep icon imports tree-shaken via `@spectrum-web-components/icons-workflow/icons/*.js`
 - Always use `.js` extension on SWC imports
 - Use Lit decorators (@customElement, @property, @state, @query, @consume)
 - Use property binding (`.value`) not attribute binding for form controls

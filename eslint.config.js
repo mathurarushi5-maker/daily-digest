@@ -17,6 +17,22 @@ export default tseslint.config(
         'error',
         { argsIgnorePattern: '^_' },
       ],
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@spectrum-web-components/*/sp-*.js',
+                '!@spectrum-web-components/theme/sp-theme.js',
+                '!@spectrum-web-components/icons-workflow/icons/*.js',
+              ],
+              message:
+                'Use @spectrum-web-components/bundle/elements.js for SWC component imports in this repository.',
+            },
+          ],
+        },
+      ],
     },
   },
 )
