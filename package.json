@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@adtech/protopack-services-all": "latest",
     "@identity/imslib": "^0.47.0",
     "@lit/context": "^1.1.6",
     "@spectrum-web-components/bundle": "1.11.2",
