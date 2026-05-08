@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@adtech/protopack-services-all':
+        specifier: latest
+        version: 2.2.0
       '@identity/imslib':
         specifier: ^0.47.0
         version: 0.47.0
@@ -68,6 +71,30 @@ importers:
         version: 1.17.10(vite@6.4.1)
 
 packages:
+
+  '@adtech/protopack-services-adobe3p@2.2.0':
+    resolution: {integrity: sha512-xXekFL8dEXv0ixdu/n3QJF67eQHQESpF8IGxKRrL9z0dIqfY+RIrOPPvH3LZCbYb35doTmaXAIl2EsZWj9YlMQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-adobe3p/-/@adtech/protopack-services-adobe3p-2.2.0.tgz}
+
+  '@adtech/protopack-services-all@2.2.0':
+    resolution: {integrity: sha512-didEEZpCTDeVfxPPS30CNvEdcVBVtviJnzAtSaGGIpcUqU3bjltmIs5Z63MinGwUYQJoiz2wbPZJFNvNrTdHXw==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-all/-/@adtech/protopack-services-all-2.2.0.tgz}
+
+  '@adtech/protopack-services-asana@2.2.0':
+    resolution: {integrity: sha512-EXCvmVpPwaUV6S4WuOofdVT5kOLIntBsTvwzBAV9cAZ5g+lb9Qs+6ta2cFkKoJcGLpnTO2Lw+bDEvcmVbE3lGg==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-asana/-/@adtech/protopack-services-asana-2.2.0.tgz}
+
+  '@adtech/protopack-services-core@2.2.0':
+    resolution: {integrity: sha512-NlQjRBnI0A1I+V3VPYRJ3LKJuWtkKUBANGKSVySb2IqXYmq+tkNSjUob0A3AzlE38YHVMlkFG1wwdWCVi6UCIA==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-core/-/@adtech/protopack-services-core-2.2.0.tgz}
+
+  '@adtech/protopack-services-digital-imaging@2.2.0':
+    resolution: {integrity: sha512-rTt9b7/LRSEjp7SOnt1oJS4z1JXVUU3GYm4ff6vAvjJ/sLa3ISehjl1My8X5wQOHZ1G6mG+Gp8QgUsJ7V+Nb1w==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-digital-imaging/-/@adtech/protopack-services-digital-imaging-2.2.0.tgz}
+
+  '@adtech/protopack-services-firefly@2.2.0':
+    resolution: {integrity: sha512-MTgJnKudXmvi9GwKZPpzklcveYUCedhGADBdcn2MwQm/KbAxba4VdARfocGe9vRUqCSRaOluEs29vdckGtkIVA==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-firefly/-/@adtech/protopack-services-firefly-2.2.0.tgz}
+
+  '@adtech/protopack-services-photoshop@2.2.0':
+    resolution: {integrity: sha512-rFNt5kd7Sgq4dGc+HN1q9EaXAubXn/qPI58y5bLo1s7E3NCGEDQJzzBlYYUBcGo/pGLe/vcjXyiVASjsPIqnvQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-photoshop/-/@adtech/protopack-services-photoshop-2.2.0.tgz}
+
+  '@adtech/protopack-services-stock@2.2.0':
+    resolution: {integrity: sha512-+j09U5x5YfrAFHbj9+CTe+4hW4reQNK9EbhhxvtZnHtVny8GoQarq/SvWnyIWwPxs6Q7zjat53R3Lvogo/PLKQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-stock/-/@adtech/protopack-services-stock-2.2.0.tgz}
 
   '@babel/code-frame@7.29.0':
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
@@ -1379,6 +1406,42 @@ packages:
     engines: {node: '>=10'}
 
 snapshots:
+
+  '@adtech/protopack-services-adobe3p@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
+
+  '@adtech/protopack-services-all@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-adobe3p': 2.2.0
+      '@adtech/protopack-services-asana': 2.2.0
+      '@adtech/protopack-services-core': 2.2.0
+      '@adtech/protopack-services-digital-imaging': 2.2.0
+      '@adtech/protopack-services-firefly': 2.2.0
+      '@adtech/protopack-services-photoshop': 2.2.0
+      '@adtech/protopack-services-stock': 2.2.0
+
+  '@adtech/protopack-services-asana@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
+
+  '@adtech/protopack-services-core@2.2.0': {}
+
+  '@adtech/protopack-services-digital-imaging@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
+
+  '@adtech/protopack-services-firefly@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
+
+  '@adtech/protopack-services-photoshop@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
+
+  '@adtech/protopack-services-stock@2.2.0':
+    dependencies:
+      '@adtech/protopack-services-core': 2.2.0
 
   '@babel/code-frame@7.29.0':
     dependencies:
