@@ -84,6 +84,9 @@ export class DatePicker extends LitElement {
     sp-textfield {
       flex: 1;
       width: 100%;
+      border: 2px solid var(--dd-border, rgba(15, 43, 30, 0.1));
+      border-radius: 8px;
+      background: #ffffff;
     }
 
     .calendar {

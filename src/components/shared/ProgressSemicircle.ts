@@ -97,7 +97,7 @@ export class ProgressSemicircle extends LitElement {
       {
         value: this.atRisk,
         color: "var(--dd-chart-at-risk)",
-        label: "At risk",
+        label: "Overdue",
       },
     ];
 

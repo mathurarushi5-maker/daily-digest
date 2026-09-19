@@ -1,28 +1,30 @@
 import { html, css } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, query } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-image.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-briefcase.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-clock.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-star.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-circle.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark-circle.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-link-out.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-add.js";
 import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import { store } from "../store/store.js";
-import { formatDate, formatHours, prioritySubtleStyle, statusSubtleStyle, statusRingColor } from "../utils/format.js";
-import "./shared/StatCard.js";
+import { formatDate, getEffectiveStatus, prioritySubtleStyle, statusSubtleStyle, statusRingColor } from "../utils/format.js";
 import "./shared/ProgressSemicircle.js";
 import "./shared/ProgressRing.js";
 import "./shared/DeliveryChart.js";
 import "./shared/AddTaskDialog.js";
+import type { AddTaskDialog } from "./shared/AddTaskDialog.js";
 import "./shared/TrackersCard.js";
+import "./shared/ActivityHeatmap.js";
+import "./shared/FocusTimerCard.js";
 
 @customElement("dashboard-view")
 export class DashboardView extends StoreConnectedElement {
   @property({ type: String })
   searchQuery = "";
+
+  @query("add-task-dialog")
+  private addTaskDialogEl?: AddTaskDialog;
 
   static override styles = css`
     :host {
@@ -31,18 +33,43 @@ export class DashboardView extends StoreConnectedElement {
 
     .cards {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1.6fr 1fr;
       gap: 16px;
       margin-bottom: 24px;
     }
 
-    @media (max-width: 1100px) {
-      .cards {
-        grid-template-columns: repeat(2, 1fr);
-      }
+    .heatmap-card {
+      background: var(--dd-card);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--dd-border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      color: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
     }
 
-    @media (max-width: 600px) {
+    .heatmap-card:hover {
+      box-shadow: 0 6px 16px rgba(20, 40, 30, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .heatmap-card:focus-visible {
+      outline: 2px solid var(--dd-accent);
+      outline-offset: 2px;
+    }
+
+    .heatmap-card h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    @media (max-width: 1100px) {
       .cards {
         grid-template-columns: 1fr;
       }
@@ -182,6 +209,27 @@ export class DashboardView extends StoreConnectedElement {
       font-size: 13px;
       color: var(--dd-text-muted);
     }
+
+    .empty a {
+      color: var(--dd-accent);
+      font-weight: 600;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 28px 20px;
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--dd-text-muted);
+      max-width: 300px;
+    }
   `;
 
   private matches(text: string): boolean {
@@ -193,48 +241,25 @@ export class DashboardView extends StoreConnectedElement {
     const projects = store.data.projects.filter(
       (p) => this.matches(p.name) || this.matches(p.designLead)
     );
+    const hasAnyProjects = store.data.projects.length > 0;
     const tasks = store.data.tasks.filter((t) => this.matches(t.title));
+    const hasAnyTasks = store.data.tasks.length > 0;
     const breakdown = store.progressBreakdown;
 
     return html`
       <div class="cards">
-        <stat-card
-          label="Designs live"
-          value=${store.designsLiveTotal}
-          hint="Across all active projects"
-          accent="#2f6f52"
-        >
-          <sp-icon-image slot="icon"></sp-icon-image>
-        </stat-card>
-        <stat-card
-          label="Projects"
-          value=${`${store.activeProjects} active / ${store.totalProjects} total`}
-          hint="Design projects tracked"
-          accent="#1f6f6f"
-        >
-          <sp-icon-briefcase slot="icon"></sp-icon-briefcase>
-        </stat-card>
-        <stat-card
-          label="Time spent"
-          value=${formatHours(store.hoursLoggedTotal)}
-          hint="Logged this week"
-          accent="#8a4a2e"
-        >
-          <sp-icon-clock slot="icon"></sp-icon-clock>
-        </stat-card>
-        <stat-card
-          label="Design reviews"
-          value=${`${store.reviewsCompletedTotal} done · ${store.reviewsPendingTotal} pending`}
-          hint="Review throughput"
-          accent="#6a4a8a"
-        >
-          <sp-icon-star slot="icon"></sp-icon-star>
-        </stat-card>
+        <a class="heatmap-card" href="#tasks">
+          <h2>Activity</h2>
+          <activity-heatmap .entries=${store.data.activityLog}></activity-heatmap>
+        </a>
+        <div class="timer-card-slot">
+          <focus-timer-card></focus-timer-card>
+        </div>
       </div>
 
       <div class="grid">
         <div class="col">
-          <div class="panel">
+          <div class="panel summary-panel">
             <h2>Project summary</h2>
             <div class="table-wrap">
               <table>
@@ -250,11 +275,17 @@ export class DashboardView extends StoreConnectedElement {
                 </thead>
                 <tbody>
                   ${projects.length === 0
-                    ? html`<tr><td colspan="6" class="empty">No projects match your search.</td></tr>`
+                    ? html`<tr><td colspan="6" class="empty">
+                        ${hasAnyProjects
+                          ? "No projects match your search."
+                          : html`No projects yet. <a href="#projects">Go to Projects</a> to create your first one.`}
+                      </td></tr>`
                     : repeat(
                         projects,
                         (p) => p.id,
-                        (p) => html`
+                        (p) => {
+                          const effectiveStatus = getEffectiveStatus(p);
+                          return html`
                           <tr>
                             <td>${p.name}</td>
                             <td>
@@ -263,12 +294,12 @@ export class DashboardView extends StoreConnectedElement {
                               </span>
                             </td>
                             <td>${formatDate(p.dueDate)}</td>
-                            <td><sp-badge size="s" variant="neutral" style=${statusSubtleStyle(p.status)}>${p.status}</sp-badge></td>
+                            <td><sp-badge size="s" variant="neutral" style=${statusSubtleStyle(effectiveStatus)}>${effectiveStatus}</sp-badge></td>
                             <td>
                               <span class="progress-cell">
                                 <progress-ring
                                   progress=${p.progress}
-                                  color=${statusRingColor(p.status)}
+                                  color=${statusRingColor(effectiveStatus)}
                                 ></progress-ring>
                               </span>
                             </td>
@@ -299,7 +330,8 @@ export class DashboardView extends StoreConnectedElement {
                                     `}
                             </td>
                           </tr>
-                        `
+                        `;
+                        }
                       )}
                 </tbody>
               </table>
@@ -307,12 +339,12 @@ export class DashboardView extends StoreConnectedElement {
           </div>
 
           <div class="panel">
-            <delivery-chart .data=${store.data.deliveries}></delivery-chart>
+            <delivery-chart .data=${store.deliveries}></delivery-chart>
           </div>
         </div>
 
         <div class="col">
-          <div class="panel">
+          <div class="panel progress-panel">
             <h2>Overall progress</h2>
             <progress-semicircle
               .completed=${breakdown.completed}
@@ -324,11 +356,25 @@ export class DashboardView extends StoreConnectedElement {
           <div class="panel">
             <div class="panel-header">
               <h2>Today's tasks</h2>
-              <add-task-dialog button-label="Add"></add-task-dialog>
+              <add-task-dialog hide-trigger></add-task-dialog>
             </div>
             <div class="task-list">
               ${tasks.length === 0
-                ? html`<p class="empty">No tasks match your search.</p>`
+                ? hasAnyTasks
+                  ? html`<p class="empty">No tasks match your search.</p>`
+                  : html`
+                      <div class="empty-state">
+                        <p>No tasks yet today.</p>
+                        <sp-button
+                          variant="accent"
+                          size="s"
+                          @click=${() => this.addTaskDialogEl?.openDialog()}
+                        >
+                          <sp-icon-add slot="icon"></sp-icon-add>
+                          Add task
+                        </sp-button>
+                      </div>
+                    `
                 : repeat(
                     tasks,
                     (t) => t.id,

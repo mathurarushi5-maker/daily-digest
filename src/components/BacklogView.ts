@@ -1,19 +1,25 @@
 import { html, css } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, query } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-arrow-up-right.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-folder-move-to.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-delete.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-layers.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-add-circle.js";
 import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import { store } from "../store/store.js";
 import { formatDate, categorySubtleStyle } from "../utils/format.js";
 import "./shared/AddBacklogDialog.js";
+import type { AddBacklogDialog } from "./shared/AddBacklogDialog.js";
 import type { BacklogItem } from "../types.js";
 
 @customElement("backlog-view")
 export class BacklogView extends StoreConnectedElement {
   @property({ type: String })
   searchQuery = "";
+
+  @query("add-backlog-dialog")
+  private addBacklogDialogEl?: AddBacklogDialog;
 
   static override styles = css`
     :host {
@@ -34,6 +40,12 @@ export class BacklogView extends StoreConnectedElement {
       font-size: 22px;
     }
 
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--dd-text-muted);
+    }
+
     .list {
       display: flex;
       flex-direction: column;
@@ -49,6 +61,34 @@ export class BacklogView extends StoreConnectedElement {
       align-items: flex-start;
       gap: 14px;
       flex-wrap: wrap;
+    }
+
+    .add-backlog-card {
+      background: var(--dd-card);
+      border: 1px dashed var(--dd-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      color: var(--dd-text-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-backlog-card:hover,
+    .add-backlog-card:focus-visible {
+      border-color: var(--dd-accent);
+      color: var(--dd-accent);
+    }
+
+    .add-backlog-card sp-icon-add-circle {
+      width: 20px;
+      height: 20px;
+      color: var(--dd-accent);
     }
 
     .item-main {
@@ -84,6 +124,37 @@ export class BacklogView extends StoreConnectedElement {
       color: var(--dd-text-muted);
       font-size: 14px;
     }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 48px 24px;
+      border: 1px dashed var(--dd-border);
+      border-radius: 20px;
+      background: var(--dd-card);
+    }
+
+    .empty-state sp-icon-layers {
+      width: 32px;
+      height: 32px;
+      color: var(--dd-accent);
+      margin-bottom: 4px;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: var(--dd-text-muted);
+      max-width: 360px;
+    }
   `;
 
   private matches(item: BacklogItem): boolean {
@@ -98,16 +169,38 @@ export class BacklogView extends StoreConnectedElement {
 
   override render() {
     const items = store.data.backlog.filter((b) => this.matches(b));
+    const hasAnyItems = store.data.backlog.length > 0;
 
     return html`
       <div class="header">
-        <h1>Backlog</h1>
-        <add-backlog-dialog></add-backlog-dialog>
+        <div>
+          <h1>Backlog</h1>
+          <p>Store future work, design debt, research, and ideas for later.</p>
+        </div>
+        <add-backlog-dialog hide-trigger></add-backlog-dialog>
       </div>
       ${items.length === 0
-        ? html`<p class="empty">No backlog items match your search.</p>`
+        ? hasAnyItems
+          ? html`<p class="empty">No backlog items match your search.</p>`
+          : html`
+              <div class="empty-state">
+                <sp-icon-layers></sp-icon-layers>
+                <h2>Backlog is empty</h2>
+                <p>Capture design debt, research, and future ideas here, then move them to your tasks when you're ready.</p>
+                <sp-button variant="accent" @click=${() => this.addBacklogDialogEl?.openDialog()}>
+                  Add a backlog item
+                </sp-button>
+              </div>
+            `
         : html`
             <div class="list">
+              <button
+                class="add-backlog-card"
+                @click=${() => this.addBacklogDialogEl?.openDialog()}
+              >
+                <sp-icon-add-circle></sp-icon-add-circle>
+                <span>Add to backlog</span>
+              </button>
               ${repeat(
                 items,
                 (b) => b.id,
@@ -129,11 +222,11 @@ export class BacklogView extends StoreConnectedElement {
                         <sp-action-button
                           size="s"
                           quiet
-                          label=${`Promote "${b.title}" to today's tasks`}
+                          label=${`Move "${b.title}" to tasks`}
                           @click=${() => store.promoteBacklogItem(b.id)}
                         >
-                          <sp-icon-arrow-up-right slot="icon"></sp-icon-arrow-up-right>
-                          Promote
+                          <sp-icon-folder-move-to slot="icon"></sp-icon-folder-move-to>
+                          Move to tasks
                         </sp-action-button>
                         <sp-action-button
                           size="s"

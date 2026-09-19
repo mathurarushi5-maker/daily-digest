@@ -1,4 +1,4 @@
-import { LitElement, html, css } from "lit";
+import { html, css } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import "@spectrum-web-components/theme/sp-theme.js";
 import "@spectrum-web-components/theme/src/spectrum-two/themes.js";
@@ -7,42 +7,47 @@ import "@spectrum-web-components/icons-workflow/icons/sp-icon-home.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-briefcase.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-list-bulleted.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark-circle.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-layers.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-menu.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-close.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-calendar.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-document.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-flag.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-paste.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-binoculars.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-user-group.js";
 import { store } from "../store/store.js";
-import { initials } from "../utils/format.js";
+import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import "./shared/ToastManager.js";
 import "./shared/AddProjectDialog.js";
 import "./shared/MeetingsPanel.js";
 import "./shared/ProfileCard.js";
+import "./shared/OnboardingFlow.js";
+import "./shared/EditProfileDialog.js";
+import "./shared/GenerateReportDialog.js";
 import "./DashboardView.js";
 import "./ProjectsView.js";
 import "./TicketsView.js";
 import "./TasksView.js";
-import "./BacklogView.js";
+import "./RoadmapView.js";
+import "./SnippetsView.js";
+import "./CompetitorIntelView.js";
+import "./CustomersView.js";
 
-type Route = "dashboard" | "projects" | "tickets" | "tasks" | "backlog";
+type Route = "dashboard" | "projects" | "tickets" | "tasks" | "roadmap" | "snippets" | "competitor-intel" | "customers";
 
 const ROUTES: { id: Route; label: string }[] = [
   { id: "dashboard", label: "Dashboard" },
+  { id: "competitor-intel", label: "Market watch" },
   { id: "projects", label: "Projects" },
-  { id: "tickets", label: "Jira tickets" },
-  { id: "tasks", label: "Today's tasks" },
-  { id: "backlog", label: "Backlog" },
+  { id: "tasks", label: "Tasks" },
+  { id: "tickets", label: "Kanban board" },
+  { id: "customers", label: "Clients tracker" },
+  { id: "roadmap", label: "Roadmap" },
+  { id: "snippets", label: "Snippets" },
 ];
 
-const CURRENT_USER = "Jordan Reyes";
-const CURRENT_USER_DESIGNATION = "Senior Product Designer";
-const CURRENT_USER_LINKS = {
-  linkedin: "https://linkedin.com/in/jordanreyes",
-  dribbble: "https://dribbble.com/jordanreyes",
-  portfolio: "https://jordanreyes.design",
-};
-
 @customElement("app-root")
-export class App extends LitElement {
+export class App extends StoreConnectedElement {
   @state()
   private currentRoute: Route = "dashboard";
 
@@ -54,6 +59,12 @@ export class App extends LitElement {
 
   @state()
   private meetingsPanelOpen = false;
+
+  @state()
+  private editProfileOpen = false;
+
+  @state()
+  private reportDialogOpen = false;
 
   static override styles = css`
     :host {
@@ -183,6 +194,16 @@ export class App extends LitElement {
       border-radius: 50%;
     }
 
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .report-button {
+      white-space: nowrap;
+    }
+
     .content {
       flex: 1;
       padding: 0 32px 32px;
@@ -246,6 +267,14 @@ export class App extends LitElement {
       .profile-pill {
         align-self: flex-end;
       }
+
+      .topbar-actions {
+        justify-content: space-between;
+      }
+
+      .report-button {
+        flex: 1;
+      }
     }
   `;
 
@@ -284,6 +313,22 @@ export class App extends LitElement {
     this.meetingsPanelOpen = false;
   }
 
+  private openEditProfile(): void {
+    this.editProfileOpen = true;
+  }
+
+  private closeEditProfile(): void {
+    this.editProfileOpen = false;
+  }
+
+  private openReportDialog(): void {
+    this.reportDialogOpen = true;
+  }
+
+  private closeReportDialog(): void {
+    this.reportDialogOpen = false;
+  }
+
   private handleSearchInput(event: Event): void {
     this.searchQuery = (event.target as HTMLInputElement).value;
   }
@@ -292,12 +337,18 @@ export class App extends LitElement {
     switch (this.currentRoute) {
       case "projects":
         return html`<projects-view .searchQuery=${this.searchQuery}></projects-view>`;
+      case "customers":
+        return html`<customers-view .searchQuery=${this.searchQuery}></customers-view>`;
       case "tickets":
         return html`<tickets-view .searchQuery=${this.searchQuery}></tickets-view>`;
       case "tasks":
         return html`<tasks-view .searchQuery=${this.searchQuery}></tasks-view>`;
-      case "backlog":
-        return html`<backlog-view .searchQuery=${this.searchQuery}></backlog-view>`;
+      case "roadmap":
+        return html`<roadmap-view .searchQuery=${this.searchQuery}></roadmap-view>`;
+      case "snippets":
+        return html`<snippets-view .searchQuery=${this.searchQuery}></snippets-view>`;
+      case "competitor-intel":
+        return html`<competitor-intel-view .searchQuery=${this.searchQuery}></competitor-intel-view>`;
       case "dashboard":
       default:
         return html`<dashboard-view .searchQuery=${this.searchQuery}></dashboard-view>`;
@@ -310,18 +361,32 @@ export class App extends LitElement {
         return html`<sp-icon-home slot="icon"></sp-icon-home>`;
       case "projects":
         return html`<sp-icon-briefcase slot="icon"></sp-icon-briefcase>`;
+      case "customers":
+        return html`<sp-icon-user-group slot="icon"></sp-icon-user-group>`;
       case "tickets":
         return html`<sp-icon-list-bulleted slot="icon"></sp-icon-list-bulleted>`;
       case "tasks":
         return html`<sp-icon-checkmark-circle slot="icon"></sp-icon-checkmark-circle>`;
-      case "backlog":
-        return html`<sp-icon-layers slot="icon"></sp-icon-layers>`;
+      case "roadmap":
+        return html`<sp-icon-flag slot="icon"></sp-icon-flag>`;
+      case "snippets":
+        return html`<sp-icon-paste slot="icon"></sp-icon-paste>`;
+      case "competitor-intel":
+        return html`<sp-icon-binoculars slot="icon"></sp-icon-binoculars>`;
       default:
         return html``;
     }
   }
 
   override render() {
+    if (!store.data.onboardingComplete) {
+      return html`
+        <sp-theme color="light" scale="medium" system="spectrum-two">
+          <onboarding-flow></onboarding-flow>
+        </sp-theme>
+      `;
+    }
+
     return html`
       <sp-theme
         color="light"
@@ -377,7 +442,12 @@ export class App extends LitElement {
               >
                 ${ROUTES.map(
                   (r) => html`
-                    <sp-sidenav-item value=${r.id} href="#${r.id}" label=${r.label}>
+                    <sp-sidenav-item
+                      value=${r.id}
+                      href="#${r.id}"
+                      label=${r.label}
+                      .selected=${r.id === this.currentRoute}
+                    >
                       ${this.routeIcon(r.id)}
                     </sp-sidenav-item>
                   `
@@ -385,10 +455,12 @@ export class App extends LitElement {
               </sp-sidenav>
 
               <profile-card
-                .name=${CURRENT_USER}
-                .designation=${CURRENT_USER_DESIGNATION}
-                .avatarInitials=${initials(CURRENT_USER)}
-                .links=${CURRENT_USER_LINKS}
+                .name=${store.data.profile.name}
+                .designation=${store.data.profile.designation}
+                .avatarInitials=${store.data.profile.avatarInitials}
+                .avatarPhoto=${store.data.profile.avatarPhoto ?? ""}
+                .links=${store.data.profile.links}
+                @edit-profile=${this.openEditProfile}
               ></profile-card>
             </sp-theme>
           </nav>
@@ -411,15 +483,26 @@ export class App extends LitElement {
                   @input=${this.handleSearchInput}
                 ></sp-search>
               </div>
-              <sp-action-button
-                class="calendar-toggle"
-                quiet
-                size="m"
-                label="Open my meetings calendar"
-                @click=${this.toggleMeetingsPanel}
-              >
-                <sp-icon-calendar slot="icon"></sp-icon-calendar>
-              </sp-action-button>
+              <div class="topbar-actions">
+                <sp-button
+                  class="report-button"
+                  variant="accent"
+                  size="m"
+                  @click=${this.openReportDialog}
+                >
+                  <sp-icon-document slot="icon"></sp-icon-document>
+                  Generate report
+                </sp-button>
+                <sp-action-button
+                  class="calendar-toggle"
+                  quiet
+                  size="m"
+                  label="Open my meetings calendar"
+                  @click=${this.toggleMeetingsPanel}
+                >
+                  <sp-icon-calendar slot="icon"></sp-icon-calendar>
+                </sp-action-button>
+              </div>
             </header>
 
             <div class="content">${this.renderRouteContent()}</div>
@@ -429,6 +512,14 @@ export class App extends LitElement {
           ?open=${this.meetingsPanelOpen}
           @close-panel=${this.closeMeetingsPanel}
         ></meetings-panel>
+        <edit-profile-dialog
+          ?open=${this.editProfileOpen}
+          @close-panel=${this.closeEditProfile}
+        ></edit-profile-dialog>
+        <generate-report-dialog
+          ?open=${this.reportDialogOpen}
+          @close-panel=${this.closeReportDialog}
+        ></generate-report-dialog>
         <toast-manager></toast-manager>
       </sp-theme>
     `;

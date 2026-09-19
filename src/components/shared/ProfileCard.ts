@@ -5,6 +5,7 @@ import "@spectrum-web-components/icons-workflow/icons/sp-icon-user.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-images.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-link.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-link-out.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-edit.js";
 
 export interface ProfileSocialLinks {
   linkedin: string;
@@ -28,6 +29,9 @@ export class ProfileCard extends LitElement {
 
   @property({ type: String })
   avatarInitials = "";
+
+  @property({ type: String })
+  avatarPhoto = "";
 
   @property({ attribute: false })
   links: ProfileSocialLinks = { linkedin: "", dribbble: "", portfolio: "" };
@@ -113,6 +117,15 @@ export class ProfileCard extends LitElement {
       font-size: 12px;
       font-weight: 700;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-avatar img,
+    .card-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
     .profile-text {
@@ -193,6 +206,7 @@ export class ProfileCard extends LitElement {
       font-weight: 700;
       margin-bottom: 8px;
       flex-shrink: 0;
+      overflow: hidden;
     }
 
     .card-name {
@@ -240,10 +254,44 @@ export class ProfileCard extends LitElement {
       height: 12px;
       opacity: 0.65;
     }
+
+    .edit-profile-button {
+      position: absolute;
+      top: 12px;
+      inset-inline-end: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .edit-profile-button sp-icon-edit {
+      width: 14px;
+      height: 14px;
+    }
+
+    .edit-profile-button:hover,
+    .edit-profile-button:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      outline: none;
+    }
   `;
 
   private toggle(): void {
     this.isOpen = !this.isOpen;
+  }
+
+  private openEditProfile(event: Event): void {
+    event.stopPropagation();
+    this.isOpen = false;
+    this.dispatchEvent(new CustomEvent("edit-profile", { bubbles: true, composed: true }));
   }
 
   override render() {
@@ -255,14 +303,14 @@ export class ProfileCard extends LitElement {
         aria-label="View profile for ${this.name}"
         @click=${this.toggle}
       >
-        <span class="profile-avatar">${this.avatarInitials}</span>
+        <span class="profile-avatar">${this.avatarPhoto ? html`<img src=${this.avatarPhoto} alt="" />` : this.avatarInitials}</span>
         <span class="profile-text">
           <span class="profile-name">${this.name}</span>
           <span class="profile-designation">${this.designation}</span>
         </span>
       </button>
       <div class="card ${this.isOpen ? "open" : ""}" role="dialog" aria-hidden=${!this.isOpen}>
-        <span class="card-avatar">${this.avatarInitials}</span>
+        <span class="card-avatar">${this.avatarPhoto ? html`<img src=${this.avatarPhoto} alt="" />` : this.avatarInitials}</span>
         <span class="card-name">${this.name}</span>
         <span class="card-designation">${this.designation}</span>
         <div class="card-links">
@@ -300,6 +348,15 @@ export class ProfileCard extends LitElement {
             <sp-icon-link-out></sp-icon-link-out>
           </a>
         </div>
+        <button
+          type="button"
+          class="edit-profile-button"
+          aria-label="Edit profile"
+          tabindex=${this.isOpen ? "0" : "-1"}
+          @click=${this.openEditProfile}
+        >
+          <sp-icon-edit></sp-icon-edit>
+        </button>
       </div>
     `;
   }

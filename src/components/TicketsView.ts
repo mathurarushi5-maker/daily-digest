@@ -2,10 +2,14 @@ import { html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-add.js";
 import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import { store } from "../store/store.js";
-import { TICKET_COLUMNS, formatDate, prioritySubtleStyle } from "../utils/format.js";
+import { TICKET_COLUMNS, formatDate, prioritySubtleStyle, roleSubtleStyle } from "../utils/format.js";
 import "./shared/Avatar.js";
+import "./shared/AddTicketDialog.js";
+import "./shared/ManageTicketTypesDialog.js";
+import "./shared/TicketDrawer.js";
 import type { Ticket, TicketStatus } from "../types.js";
 
 @customElement("tickets-view")
@@ -16,14 +20,38 @@ export class TicketsView extends StoreConnectedElement {
   @state()
   private draggingId: string | null = null;
 
+  @state()
+  private selectedTicketId: string | null = null;
+
   static override styles = css`
     :host {
       display: block;
     }
 
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
     h1 {
-      margin: 0 0 20px;
+      margin: 0;
       font-size: 22px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--dd-text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .board {
@@ -107,6 +135,8 @@ export class TicketsView extends StoreConnectedElement {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
     }
 
     .ticket-key {
@@ -184,7 +214,16 @@ export class TicketsView extends StoreConnectedElement {
     const tickets = store.data.tickets.filter((t) => this.matches(t));
 
     return html`
-      <h1>Jira tickets</h1>
+      <div class="header">
+        <div>
+          <h1>Kanban board</h1>
+          <p>Move tickets through your workflow from to do to done.</p>
+        </div>
+        <div class="header-actions">
+          <manage-ticket-types-dialog></manage-ticket-types-dialog>
+          <add-ticket-dialog></add-ticket-dialog>
+        </div>
+      </div>
       <div class="board">
         ${TICKET_COLUMNS.map((status) => {
           const columnTickets = tickets.filter((t) => t.status === status);
@@ -211,6 +250,16 @@ export class TicketsView extends StoreConnectedElement {
           `;
         })}
       </div>
+
+      ${this.selectedTicketId
+        ? html`
+            <ticket-drawer
+              .ticketId=${this.selectedTicketId}
+              open
+              @close-drawer=${() => (this.selectedTicketId = null)}
+            ></ticket-drawer>
+          `
+        : ""}
     `;
   }
 
@@ -220,12 +269,23 @@ export class TicketsView extends StoreConnectedElement {
       <div
         class="ticket-card"
         draggable="true"
+        role="button"
+        tabindex="0"
         aria-grabbed=${this.draggingId === ticket.id}
+        aria-label=${`Open ${ticket.key}: ${ticket.title}`}
         @dragstart=${(e: DragEvent) => this.handleDragStart(ticket.id, e)}
         @dragend=${this.handleDragEnd}
+        @click=${() => (this.selectedTicketId = ticket.id)}
+        @keydown=${(e: KeyboardEvent) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            this.selectedTicketId = ticket.id;
+          }
+        }}
       >
         <div class="ticket-top">
           <span class="ticket-key">${ticket.key}</span>
+          <sp-badge size="s" variant="neutral" style=${roleSubtleStyle(ticket.role)}>${ticket.role}</sp-badge>
           <sp-badge size="s" variant="neutral" style=${prioritySubtleStyle(ticket.priority)}>${ticket.priority}</sp-badge>
         </div>
         <p class="ticket-title">${ticket.title}</p>
@@ -243,6 +303,7 @@ export class TicketsView extends StoreConnectedElement {
           quiet
           label=${`Move ${ticket.key}`}
           value=${ticket.status}
+          @click=${(e: Event) => e.stopPropagation()}
           @change=${(e: Event) =>
             store.moveTicket(ticket.id, (e.target as HTMLSelectElement).value as TicketStatus)}
         >

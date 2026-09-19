@@ -3,6 +3,7 @@ import { customElement, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
 import { store, type ToastDetail } from "../../store/store.js";
+import { toastSubtleStyle } from "../../utils/format.js";
 
 interface ToastEntry extends ToastDetail {
   id: string;
@@ -61,7 +62,12 @@ export class ToastManager extends LitElement {
         this.toasts,
         (t) => t.id,
         (t) => html`
-          <sp-toast open variant=${t.variant} @close=${() => this.dismiss(t.id)}>
+          <sp-toast
+            open
+            variant=${t.variant}
+            style=${toastSubtleStyle(t.variant)}
+            @close=${() => this.dismiss(t.id)}
+          >
             ${t.message}
           </sp-toast>
         `

@@ -21,6 +21,10 @@ export class DdAvatar extends LitElement {
   @property({ type: String })
   size = "28px";
 
+  /** Optional user photo (data URL or remote URL). Falls back to initials when unset. */
+  @property({ type: String })
+  photo = "";
+
   static override styles = css`
     :host {
       display: inline-flex;
@@ -36,6 +40,14 @@ export class DdAvatar extends LitElement {
       font-size: 11px;
       letter-spacing: 0.02em;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
   `;
 
@@ -48,7 +60,9 @@ export class DdAvatar extends LitElement {
         title=${this.name}
         aria-label=${this.name}
       >
-        ${initials(this.name || "?")}
+        ${this.photo
+          ? html`<img src=${this.photo} alt="" />`
+          : initials(this.name || "?")}
       </span>
     `;
   }

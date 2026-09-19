@@ -107,13 +107,14 @@ export class DeliveryChart extends LitElement {
   override render() {
     const points = this.data[this.range] ?? [];
     const lastIndex = points.length - 1;
-    const max = Math.max(1, ...points.map((p) => p.count));
+    const totals = points.map((p) => p.design + p.pm + p.engineering);
+    const max = Math.max(1, ...totals);
     const maxCircles = 5;
     const unit = this.range === "weekly" ? 2 : Math.max(1, Math.ceil(max / maxCircles));
 
     return html`
       <div class="header">
-        <h3>Designs delivered</h3>
+        <h3>Work delivered</h3>
         <sp-action-group label="Delivery range" compact selects="single" size="s" @change=${this.handleRangeChange}>
           ${(["weekly", "monthly", "yearly"] as Range[]).map(
             (r) => html`
@@ -126,13 +127,14 @@ export class DeliveryChart extends LitElement {
       </div>
       <div class="chart">
         ${points.map((p, i) => {
-          const totalCircles = Math.max(1, Math.round(p.count / unit));
+          const total = totals[i];
+          const totalCircles = Math.max(1, Math.round(total / unit));
           const hollowCount = totalCircles - 1;
           const highlight = i === lastIndex;
           return html`
             <div class="bar-col">
               <div class="dot-stack">
-                <div class="dot filled ${highlight ? "highlight" : ""}">${p.count}</div>
+                <div class="dot filled ${highlight ? "highlight" : ""}">${total}</div>
                 ${Array.from({ length: hollowCount }).map(() => html`<div class="dot hollow"></div>`)}
               </div>
               <span class="bar-label">${p.label}</span>
@@ -149,3 +151,4 @@ declare global {
     "delivery-chart": DeliveryChart;
   }
 }
+

@@ -6,20 +6,29 @@ import "@spectrum-web-components/icons-workflow/icons/sp-icon-close.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark-circle.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-circle.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-delete.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-history.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-email.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-user.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-calendar.js";
 import { StoreConnectedElement } from "./StoreConnectedElement.js";
 import { store } from "../../store/store.js";
 import {
-  formatCurrency,
-  formatDate,
   formatHours,
   prioritySubtleStyle,
   statusSubtleStyle,
   ticketStatusSubtleStyle,
 } from "../../utils/format.js";
-import type { LinkType } from "../../types.js";
+import type { DesignPhase, ProjectStatus, LinkType } from "../../types.js";
+import { getEffectiveStatus, formatDateTime, formatDate } from "../../utils/format.js";
 import "./Avatar.js";
+import "./DatePicker.js";
+import "./AddStakeholderDialog.js";
 
 const LINK_TYPES: LinkType[] = ["Jira ticket", "PRD", "Wiki", "Other"];
+
+/** Statuses a user can manually choose; "Overdue" is applied automatically
+ *  once a project's due date passes, so it isn't offered here. */
+const MANUAL_STATUSES: ProjectStatus[] = ["On track", "Delayed", "Completed"];
 
 /** Slide-in detail panel for a single project: tasks, Jira tickets, and progress. */
 @customElement("project-drawer")
@@ -141,12 +150,45 @@ export class ProjectDrawer extends StoreConnectedElement {
       gap: 6px;
     }
 
+    .meta-item sp-picker {
+      width: 100%;
+      margin-top: 2px;
+    }
+
+    .meta-item sp-textfield {
+      width: 100%;
+      margin-top: 2px;
+      box-sizing: border-box;
+    }
+
+    .meta-item date-picker {
+      width: 100%;
+      margin-top: 2px;
+      display: block;
+      box-sizing: border-box;
+    }
+
     section h3 {
       font-size: 14px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--dd-text-muted);
       margin: 0 0 12px;
+    }
+
+    .progress-hint {
+      font-size: 12px;
+      color: var(--dd-text-muted);
+      margin: 8px 0 0;
+    }
+
+    .status-hint {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--dd-text-muted);
+      margin: 8px 0 0;
     }
 
     .task-row,
@@ -190,6 +232,20 @@ export class ProjectDrawer extends StoreConnectedElement {
 
     .note-row:last-child {
       border-bottom: none;
+    }
+
+    .note-row.system {
+      color: var(--dd-text-muted);
+    }
+
+    .note-row.system .note-text {
+      font-style: italic;
+    }
+
+    .note-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      opacity: 0.7;
     }
 
     .note-body {
@@ -268,6 +324,84 @@ export class ProjectDrawer extends StoreConnectedElement {
       color: var(--dd-text-muted);
       padding: 8px 0;
     }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-header h3 {
+      margin: 0;
+    }
+
+    .stakeholder-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--dd-border);
+    }
+
+    .stakeholder-row:last-child {
+      border-bottom: none;
+    }
+
+    .stakeholder-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stakeholder-identity {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .stakeholder-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .stakeholder-role {
+      font-size: 12.5px;
+      color: var(--dd-text-muted);
+    }
+
+    .stakeholder-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--dd-text-muted);
+    }
+
+    .stakeholder-meta span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .stakeholder-notes {
+      font-size: 13px;
+      color: var(--dd-text);
+      background: var(--dd-bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin: 0;
+    }
+
+    .stakeholder-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
   `;
 
   private close(): void {
@@ -288,16 +422,32 @@ export class ProjectDrawer extends StoreConnectedElement {
     document.removeEventListener("keydown", this.handleKeydown);
   }
 
-  private handleSliderChange(event: Event): void {
+  private handlePhaseChange(event: Event): void {
     if (!this.projectId) return;
-    const value = Number((event.target as HTMLInputElement).value);
-    store.updateProjectProgress(this.projectId, value);
+    const value = (event.target as HTMLElement & { value: DesignPhase }).value;
+    store.updateProjectPhase(this.projectId, value);
+  }
+
+  private handleStatusChange(event: Event): void {
+    if (!this.projectId) return;
+    const value = (event.target as HTMLElement & { value: ProjectStatus }).value;
+    store.updateProjectStatus(this.projectId, value);
   }
 
   private handleAddNote(): void {
     if (!this.projectId || !this.noteDraft.trim()) return;
     store.addNote("project", this.projectId, this.noteDraft.trim());
     this.noteDraft = "";
+  }
+
+  private handleStartDateChange(event: CustomEvent<{ value: string }>): void {
+    if (!this.projectId || !event.detail.value) return;
+    store.updateProjectDates(this.projectId, { startDate: event.detail.value });
+  }
+
+  private handleDueDateChange(event: CustomEvent<{ value: string }>): void {
+    if (!this.projectId || !event.detail.value) return;
+    store.updateProjectDates(this.projectId, { dueDate: event.detail.value });
   }
 
   private handleAddLink(): void {
@@ -336,46 +486,106 @@ export class ProjectDrawer extends StoreConnectedElement {
           <div class="meta-grid">
             <div class="meta-item">
               <p class="label">Design lead</p>
-              <p class="value"><dd-avatar name=${project.designLead}></dd-avatar> ${project.designLead}</p>
+              <sp-textfield
+                size="s"
+                quiet
+                placeholder="Add a design lead"
+                aria-label="Design lead"
+                .value=${project.designLead}
+                @change=${(e: Event) =>
+                  store.updateProjectPeople(project.id, {
+                    designLead: (e.target as HTMLInputElement).value,
+                  })}
+              ></sp-textfield>
+            </div>
+            <div class="meta-item">
+              <p class="label">PM</p>
+              <sp-textfield
+                size="s"
+                quiet
+                placeholder="Add a PM"
+                aria-label="PM"
+                .value=${project.pmName}
+                @change=${(e: Event) =>
+                  store.updateProjectPeople(project.id, {
+                    pmName: (e.target as HTMLInputElement).value,
+                  })}
+              ></sp-textfield>
+            </div>
+            <div class="meta-item">
+              <p class="label">Engineer</p>
+              <sp-textfield
+                size="s"
+                quiet
+                placeholder="Add an engineer"
+                aria-label="Engineer"
+                .value=${project.engineerName}
+                @change=${(e: Event) =>
+                  store.updateProjectPeople(project.id, {
+                    engineerName: (e.target as HTMLInputElement).value,
+                  })}
+              ></sp-textfield>
             </div>
             <div class="meta-item">
               <p class="label">Status</p>
-              <p class="value">
-                <sp-badge size="s" variant="neutral" style=${statusSubtleStyle(project.status)}
-                  >${project.status}</sp-badge
-                >
-              </p>
+              <sp-picker
+                size="s"
+                label="Status"
+                value=${project.status}
+                @change=${this.handleStatusChange}
+              >
+                ${MANUAL_STATUSES.map((s) => html`<sp-menu-item value=${s}>${s}</sp-menu-item>`)}
+              </sp-picker>
+              ${getEffectiveStatus(project) === "Overdue" && project.status !== "Overdue"
+                ? html`
+                    <p class="status-hint">
+                      <sp-badge size="s" variant="neutral" style=${statusSubtleStyle("Overdue")}>Overdue</sp-badge>
+                      Shown as overdue automatically since the due date passed.
+                    </p>
+                  `
+                : ""}
             </div>
             <div class="meta-item">
               <p class="label">Phase</p>
-              <p class="value">${project.phase}</p>
+              <sp-picker
+                size="s"
+                label="Phase"
+                value=${project.phase}
+                @change=${this.handlePhaseChange}
+              >
+                ${store.data.phases.map((p) => html`<sp-menu-item value=${p.name}>${p.name}</sp-menu-item>`)}
+              </sp-picker>
+            </div>
+            <div class="meta-item">
+              <p class="label">Start date</p>
+              <date-picker
+                label="Start date"
+                .value=${project.startDate}
+                @change=${this.handleStartDateChange}
+              ></date-picker>
             </div>
             <div class="meta-item">
               <p class="label">Due date</p>
-              <p class="value">${formatDate(project.dueDate)}</p>
+              <date-picker
+                label="Due date"
+                .value=${project.dueDate}
+                @change=${this.handleDueDateChange}
+              ></date-picker>
             </div>
             <div class="meta-item">
               <p class="label">Hours logged</p>
               <p class="value">${formatHours(project.hoursLoggedThisWeek)}</p>
             </div>
-            <div class="meta-item">
-              <p class="label">Revenue</p>
-              <p class="value">${formatCurrency(project.revenue)}</p>
-            </div>
           </div>
 
           <section>
             <h3>Progress</h3>
-            <sp-slider
+            <sp-progress-bar
               label="Progress"
-              variant="filled"
-              min="0"
-              max="100"
-              step="1"
-              editable
-              value=${project.progress}
-              @change=${this.handleSliderChange}
-            ></sp-slider>
+              side-label
+              progress=${project.progress}
+            ></sp-progress-bar>
+            <p class="progress-hint">Progress follows the phase selected above.</p>
           </section>
 
           <section>
@@ -434,6 +644,61 @@ export class ProjectDrawer extends StoreConnectedElement {
           </section>
 
           <section>
+            <div class="section-header">
+              <h3>Stakeholders (${project.stakeholders.length})</h3>
+              <add-stakeholder-dialog .projectId=${project.id}></add-stakeholder-dialog>
+            </div>
+            ${project.stakeholders.length === 0
+              ? html`<p class="empty">No stakeholders tracked yet — add the people invested in this project's outcome.</p>`
+              : repeat(
+                  project.stakeholders,
+                  (s) => s.id,
+                  (s) => html`
+                    <div class="stakeholder-row">
+                      <div class="stakeholder-top">
+                        <div class="stakeholder-identity">
+                          <dd-avatar name=${s.name}></dd-avatar>
+                          <div>
+                            <div class="stakeholder-name">${s.name}</div>
+                            ${s.role ? html`<div class="stakeholder-role">${s.role}</div>` : ""}
+                          </div>
+                        </div>
+                        <div class="stakeholder-actions">
+                          <sp-action-button
+                            quiet
+                            size="s"
+                            label="Log contact today"
+                            @click=${() => store.logStakeholderContact(project.id, s.id)}
+                          >
+                            <sp-icon-calendar slot="icon"></sp-icon-calendar>
+                          </sp-action-button>
+                          <sp-action-button
+                            quiet
+                            size="s"
+                            label="Remove stakeholder"
+                            @click=${() => store.removeStakeholder(project.id, s.id)}
+                          >
+                            <sp-icon-delete slot="icon"></sp-icon-delete>
+                          </sp-action-button>
+                        </div>
+                      </div>
+                      <div class="stakeholder-meta">
+                        ${s.email
+                          ? html`<span><sp-icon-email size="s"></sp-icon-email>${s.email}</span>`
+                          : ""}
+                        <sp-badge size="s" variant="neutral">${s.cadence}</sp-badge>
+                        <span>
+                          <sp-icon-calendar size="s"></sp-icon-calendar>
+                          Last contact: ${s.lastContactDate ? formatDate(s.lastContactDate) : "Never"}
+                        </span>
+                      </div>
+                      ${s.notes ? html`<p class="stakeholder-notes">${s.notes}</p>` : ""}
+                    </div>
+                  `
+                )}
+          </section>
+
+          <section>
             <h3>Tasks (${tasks.length})</h3>
             ${tasks.length === 0
               ? html`<p class="empty">No tasks linked to this project yet.</p>`
@@ -464,9 +729,9 @@ export class ProjectDrawer extends StoreConnectedElement {
           </section>
 
           <section>
-            <h3>Jira tickets (${tickets.length})</h3>
+            <h3>Kanban board (${tickets.length})</h3>
             ${tickets.length === 0
-              ? html`<p class="empty">No Jira tickets linked to this project yet.</p>`
+              ? html`<p class="empty">No tickets linked to this project yet.</p>`
               : repeat(
                   tickets,
                   (t) => t.id,
@@ -481,13 +746,13 @@ export class ProjectDrawer extends StoreConnectedElement {
           </section>
 
           <section>
-            <h3>Notes (${notes.length})</h3>
+            <h3>Comments &amp; activity (${notes.length})</h3>
             <div class="note-add">
               <sp-textfield
                 multiline
                 grows
-                placeholder="Add a note for this project…"
-                aria-label="Add a note for this project"
+                placeholder="Add a comment for this project…"
+                aria-label="Add a comment for this project"
                 .value=${this.noteDraft}
                 @input=${(e: Event) => (this.noteDraft = (e.target as HTMLInputElement).value)}
               ></sp-textfield>
@@ -500,24 +765,31 @@ export class ProjectDrawer extends StoreConnectedElement {
               >
             </div>
             ${notes.length === 0
-              ? html`<p class="empty">No notes yet.</p>`
+              ? html`<p class="empty">No comments or activity yet.</p>`
               : repeat(
                   notes,
                   (n) => n.id,
                   (n) => html`
-                    <div class="note-row">
+                    <div class="note-row ${n.kind === "activity" ? "system" : ""}">
+                      ${n.kind === "activity"
+                        ? html`<sp-icon-history class="note-icon" size="s"></sp-icon-history>`
+                        : ""}
                       <div class="note-body">
                         <span class="note-text">${n.text}</span>
-                        <span class="note-date">${formatDate(n.createdAt)}</span>
+                        <span class="note-date">${formatDateTime(n.createdAt)}</span>
                       </div>
-                      <sp-action-button
-                        quiet
-                        size="s"
-                        label="Delete note"
-                        @click=${() => store.removeNote(n.id)}
-                      >
-                        <sp-icon-delete slot="icon"></sp-icon-delete>
-                      </sp-action-button>
+                      ${n.kind !== "activity"
+                        ? html`
+                            <sp-action-button
+                              quiet
+                              size="s"
+                              label="Delete comment"
+                              @click=${() => store.removeNote(n.id)}
+                            >
+                              <sp-icon-delete slot="icon"></sp-icon-delete>
+                            </sp-action-button>
+                          `
+                        : ""}
                     </div>
                   `
                 )}

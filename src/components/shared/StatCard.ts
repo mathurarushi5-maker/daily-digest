@@ -8,6 +8,8 @@ export class StatCard extends LitElement {
   @property({ type: String }) value = "";
   @property({ type: String }) hint = "";
   @property({ type: String }) accent = "var(--dd-accent)";
+  /** Optional route hash (e.g. "#projects") that makes the whole card a link. */
+  @property({ type: String }) href = "";
 
   static override styles = css`
     :host {
@@ -25,6 +27,23 @@ export class StatCard extends LitElement {
       gap: 10px;
       height: 100%;
       box-sizing: border-box;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    a.card {
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    a.card:hover {
+      box-shadow: 0 6px 16px rgba(20, 40, 30, 0.1);
+      transform: translateY(-1px);
+    }
+
+    a.card:focus-visible {
+      outline: 2px solid var(--dd-accent);
+      outline-offset: 2px;
     }
 
     .icon-badge {
@@ -60,16 +79,18 @@ export class StatCard extends LitElement {
   `;
 
   override render() {
-    return html`
-      <div class="card" style=${`--dd-icon-bg:${this.accent}`}>
-        <span class="icon-badge">
-          <slot name="icon"></slot>
-        </span>
-        <p class="value">${this.value}</p>
-        <p class="label">${this.label}</p>
-        ${this.hint ? html`<p class="hint">${this.hint}</p>` : ""}
-      </div>
+    const content = html`
+      <span class="icon-badge">
+        <slot name="icon"></slot>
+      </span>
+      <p class="value">${this.value}</p>
+      <p class="label">${this.label}</p>
+      ${this.hint ? html`<p class="hint">${this.hint}</p>` : ""}
     `;
+
+    return this.href
+      ? html`<a class="card" href=${this.href} style=${`--dd-icon-bg:${this.accent}`}>${content}</a>`
+      : html`<div class="card" style=${`--dd-icon-bg:${this.accent}`}>${content}</div>`;
   }
 }
 

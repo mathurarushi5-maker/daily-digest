@@ -1,14 +1,17 @@
 import { html, css } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-calendar.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-briefcase.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-add-circle.js";
 import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import { store } from "../store/store.js";
-import { formatDate, statusSubtleStyle } from "../utils/format.js";
+import { formatDate, getEffectiveStatus, statusSubtleStyle } from "../utils/format.js";
 import "./shared/AddProjectDialog.js";
+import type { AddProjectDialog } from "./shared/AddProjectDialog.js";
 import "./shared/ProjectDrawer.js";
-import "./shared/Avatar.js";
+import "./shared/ManagePhasesDialog.js";
 import type { Project } from "../types.js";
 
 @customElement("projects-view")
@@ -18,6 +21,9 @@ export class ProjectsView extends StoreConnectedElement {
 
   @state()
   private selectedProjectId: string | null = null;
+
+  @query("add-project-dialog")
+  private addProjectDialogEl?: AddProjectDialog;
 
   static override styles = css`
     :host {
@@ -36,6 +42,12 @@ export class ProjectsView extends StoreConnectedElement {
     .header h1 {
       margin: 0;
       font-size: 22px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--dd-text-muted);
     }
 
     .grid {
@@ -77,6 +89,35 @@ export class ProjectsView extends StoreConnectedElement {
       transform: translateY(-2px);
     }
 
+    .create-card {
+      border: 1.5px dashed var(--dd-accent);
+      background: rgba(255, 255, 255, 0.9);
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      color: var(--dd-accent);
+      min-height: 180px;
+    }
+
+    .create-card:hover,
+    .create-card:focus-visible {
+      border-color: var(--dd-accent);
+      background: rgba(255, 255, 255, 1);
+      box-shadow: 0 8px 24px rgba(15, 43, 30, 0.12);
+    }
+
+    .create-card sp-icon-add-circle {
+      width: 28px;
+      height: 28px;
+      color: var(--dd-accent);
+    }
+
+    .create-card span {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dd-text);
+    }
+
     .card-top {
       display: flex;
       justify-content: space-between;
@@ -107,11 +148,18 @@ export class ProjectsView extends StoreConnectedElement {
       color: var(--dd-text-muted);
     }
 
-    .lead {
+    .people-row {
       display: flex;
-      align-items: center;
-      gap: 6px;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 12.5px;
+      color: var(--dd-text-muted);
+    }
+
+    .people-row strong {
+      font-weight: 600;
       color: var(--dd-text);
+      margin-right: 4px;
     }
 
     .due {
@@ -134,6 +182,37 @@ export class ProjectsView extends StoreConnectedElement {
       color: var(--dd-text-muted);
       font-size: 14px;
     }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 48px 24px;
+      border: 1px dashed var(--dd-border);
+      border-radius: 20px;
+      background: var(--dd-card);
+    }
+
+    .empty-state sp-icon-briefcase {
+      width: 32px;
+      height: 32px;
+      color: var(--dd-accent);
+      margin-bottom: 4px;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: var(--dd-text-muted);
+      max-width: 360px;
+    }
   `;
 
   private matches(project: Project): boolean {
@@ -142,6 +221,8 @@ export class ProjectsView extends StoreConnectedElement {
     return (
       project.name.toLowerCase().includes(q) ||
       project.designLead.toLowerCase().includes(q) ||
+      project.pmName.toLowerCase().includes(q) ||
+      project.engineerName.toLowerCase().includes(q) ||
       project.phase.toLowerCase().includes(q)
     );
   }
@@ -156,20 +237,48 @@ export class ProjectsView extends StoreConnectedElement {
 
   override render() {
     const projects = store.data.projects.filter((p) => this.matches(p));
+    const hasAnyProjects = store.data.projects.length > 0;
 
     return html`
       <div class="header">
-        <h1>Projects</h1>
-        <add-project-dialog></add-project-dialog>
+        <div>
+          <h1>Projects</h1>
+          <p>Track design leads, phases, due dates, and progress for every project.</p>
+        </div>
+        <add-project-dialog hide-trigger></add-project-dialog>
+        <manage-phases-dialog></manage-phases-dialog>
       </div>
       ${projects.length === 0
-        ? html`<p class="empty">No projects match your search.</p>`
+        ? hasAnyProjects
+          ? html`<p class="empty">No projects match your search.</p>`
+          : html`
+              <div class="empty-state">
+                <sp-icon-briefcase></sp-icon-briefcase>
+                <h2>No projects yet</h2>
+                <p>
+                  Create your first project to start tracking progress, design phases,
+                  tasks, and Jira tickets in one place.
+                </p>
+                <sp-button variant="accent" @click=${() => this.addProjectDialogEl?.openDialog()}>
+                  Create your first project
+                </sp-button>
+              </div>
+            `
         : html`
             <div class="grid">
+              <button
+                class="card create-card"
+                @click=${() => this.addProjectDialogEl?.openDialog()}
+              >
+                <sp-icon-add-circle></sp-icon-add-circle>
+                <span>Add project</span>
+              </button>
               ${repeat(
                 projects,
                 (p) => p.id,
-                (p) => html`
+                (p) => {
+                  const effectiveStatus = getEffectiveStatus(p);
+                  return html`
                   <button
                     class="card"
                     @click=${() => this.openDrawer(p.id)}
@@ -177,32 +286,32 @@ export class ProjectsView extends StoreConnectedElement {
                   >
                     <div class="card-top">
                       <h2>${p.name}</h2>
-                      <sp-badge size="s" variant="neutral" style=${statusSubtleStyle(p.status)}>${p.status}</sp-badge>
+                      <sp-badge size="s" variant="neutral" style=${statusSubtleStyle(effectiveStatus)}>${effectiveStatus}</sp-badge>
                     </div>
                     <p class="description">${p.description}</p>
-                    <div class="meta-row">
-                      <span class="lead">
-                        <dd-avatar name=${p.designLead}></dd-avatar>
-                        ${p.designLead}
-                      </span>
-                      <span>${p.phase}</span>
+                    <div class="people-row">
+                      <span><strong>Design</strong> ${p.designLead || "—"}</span>
+                      <span><strong>PM</strong> ${p.pmName || "—"}</span>
+                      <span><strong>Eng</strong> ${p.engineerName || "—"}</span>
                     </div>
                     <div class="meta-row">
                       <span class="due">
                         <sp-icon-calendar size="s"></sp-icon-calendar>
                         Due ${formatDate(p.dueDate)}
                       </span>
+                      <span>${p.phase}</span>
                     </div>
                     <div class="progress-row">
                       <sp-progress-bar
                         size="s"
                         side-label
                         progress=${p.progress}
-                        label=${`${p.progress}%`}
+                        label="Progress"
                       ></sp-progress-bar>
                     </div>
                   </button>
-                `
+                `;
+                }
               )}
             </div>
           `}

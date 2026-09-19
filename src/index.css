@@ -20,6 +20,25 @@
   --dd-chart-ongoing-light: #f6dfae;
   --dd-chart-at-risk: #c1503f;
   --dd-chart-at-risk-light: #f2c3b8;
+  --mod-field-label-bottom-to-text: 0px;
+  --mod-fieldlabel-font-size: 15px;
+  --mod-picker-background-color-default: #ffffff;
+  --mod-picker-background-color-hover: #ffffff;
+  --mod-picker-background-color-key-focus: #ffffff;
+  --mod-picker-background-color-active: #ffffff;
+  --mod-picker-background-color-default-open: #ffffff;
+  --mod-picker-background-color-hover-open: #ffffff;
+  --mod-picker-border-color-default: var(--dd-border);
+  --mod-picker-border-color-hover: var(--dd-accent);
+  --mod-picker-border-color-key-focus: var(--dd-accent);
+  --mod-picker-border-color-hover-open: var(--dd-accent);
+  --mod-picker-border-default-open: var(--dd-accent);
+  --mod-picker-border-active: var(--dd-accent);
+  --mod-picker-focus-indicator-color: transparent;
+  --mod-textfield-border-color-focus: var(--dd-accent);
+  --mod-textfield-border-color-keyboard-focus: var(--dd-accent);
+  --mod-textfield-border-color-focus-hover: var(--dd-accent);
+  --mod-textfield-focus-indicator-color: transparent;
 }
 
 * {

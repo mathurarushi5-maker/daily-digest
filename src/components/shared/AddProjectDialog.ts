@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import "@spectrum-web-components/bundle/elements.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-add.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-delete.js";
@@ -31,6 +31,12 @@ export class AddProjectDialog extends LitElement {
   private designLead = "";
 
   @state()
+  private pmName = "";
+
+  @state()
+  private engineerName = "";
+
+  @state()
   private dueDate = "";
 
   @state()
@@ -39,7 +45,28 @@ export class AddProjectDialog extends LitElement {
   @query("overlay-trigger")
   private trigger?: OverlayTriggerLike;
 
+  /**
+   * When true, visually hides the built-in trigger button (kept in normal,
+   * unclipped layout so the overlay can still anchor/open correctly) for
+   * cases where an external control opens the dialog via `openDialog()`.
+   */
+  @property({ type: Boolean, attribute: "hide-trigger", reflect: true })
+  hideTrigger = false;
+
   static override styles = css`
+    :host([hide-trigger]) {
+      position: relative;
+    }
+
+    :host([hide-trigger]) sp-button[slot="trigger"] {
+      position: absolute;
+      left: -9999px;
+      top: -9999px;
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     form {
       display: flex;
       flex-direction: column;
@@ -51,6 +78,16 @@ export class AddProjectDialog extends LitElement {
     sp-textfield {
       width: 100%;
       box-sizing: border-box;
+    }
+
+    .two-col {
+      display: flex;
+      gap: 12px;
+    }
+
+    .two-col > * {
+      flex: 1;
+      min-width: 0;
     }
 
     .link-row {
@@ -83,10 +120,17 @@ export class AddProjectDialog extends LitElement {
     if (this.trigger) this.trigger.open = undefined;
   }
 
+  /** Opens the dialog programmatically (e.g. from an empty-state call-to-action elsewhere). */
+  openDialog(): void {
+    if (this.trigger) this.trigger.open = "click";
+  }
+
   private reset(): void {
     this.name = "";
     this.description = "";
     this.designLead = "";
+    this.pmName = "";
+    this.engineerName = "";
     this.dueDate = "";
     this.links = [];
   }
@@ -114,6 +158,8 @@ export class AddProjectDialog extends LitElement {
       name: this.name.trim(),
       description: this.description.trim() || "No description yet.",
       designLead: this.designLead.trim(),
+      pmName: this.pmName.trim(),
+      engineerName: this.engineerName.trim(),
       dueDate: this.dueDate || new Date().toISOString().slice(0, 10),
       links: this.links.filter((link) => link.url.trim()),
     });
@@ -159,6 +205,28 @@ export class AddProjectDialog extends LitElement {
               @input=${(e: Event) =>
                 (this.designLead = (e.target as HTMLInputElement).value)}
             ></sp-textfield>
+
+            <div class="two-col">
+              <div>
+                <sp-field-label for="proj-pm">PM</sp-field-label>
+                <sp-textfield
+                  id="proj-pm"
+                  placeholder="e.g. Renee Ashford"
+                  .value=${this.pmName}
+                  @input=${(e: Event) => (this.pmName = (e.target as HTMLInputElement).value)}
+                ></sp-textfield>
+              </div>
+              <div>
+                <sp-field-label for="proj-engineer">Engineer</sp-field-label>
+                <sp-textfield
+                  id="proj-engineer"
+                  placeholder="e.g. Tom Falkner"
+                  .value=${this.engineerName}
+                  @input=${(e: Event) =>
+                    (this.engineerName = (e.target as HTMLInputElement).value)}
+                ></sp-textfield>
+              </div>
+            </div>
 
             <sp-field-label for="proj-due">Due date</sp-field-label>
             <date-picker

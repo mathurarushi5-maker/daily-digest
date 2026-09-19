@@ -1,5 +1,5 @@
 import { html, css } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-play.js";
@@ -7,16 +7,23 @@ import "@spectrum-web-components/icons-workflow/icons/sp-icon-pause.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-comment.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-delete.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-link-out.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark-circle.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-add-circle.js";
 import { StoreConnectedElement } from "./shared/StoreConnectedElement.js";
 import { store } from "../store/store.js";
-import { formatDate, formatHours, prioritySubtleStyle, reviewSubtleStyle } from "../utils/format.js";
+import { formatDate, formatHours, prioritySubtleStyle, reviewSubtleStyle, roleSubtleStyle } from "../utils/format.js";
 import "./shared/AddTaskDialog.js";
+import type { AddTaskDialog } from "./shared/AddTaskDialog.js";
 import type { Task } from "../types.js";
+import "./BacklogView.js";
 
 @customElement("tasks-view")
 export class TasksView extends StoreConnectedElement {
   @property({ type: String })
   searchQuery = "";
+
+  @query("add-task-dialog")
+  private addTaskDialogEl?: AddTaskDialog;
 
   static override styles = css`
     :host {
@@ -35,6 +42,12 @@ export class TasksView extends StoreConnectedElement {
     .header h1 {
       margin: 0;
       font-size: 22px;
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--dd-text-muted);
     }
 
     .list {
@@ -56,6 +69,34 @@ export class TasksView extends StoreConnectedElement {
 
     .task.completed {
       opacity: 0.6;
+    }
+
+    .add-task-card {
+      background: var(--dd-card);
+      border: 1px dashed var(--dd-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      color: var(--dd-text-muted);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .add-task-card:hover,
+    .add-task-card:focus-visible {
+      border-color: var(--dd-accent);
+      color: var(--dd-accent);
+    }
+
+    .add-task-card sp-icon-add-circle {
+      width: 20px;
+      height: 20px;
+      color: var(--dd-accent);
     }
 
     .task-main {
@@ -88,6 +129,41 @@ export class TasksView extends StoreConnectedElement {
     .empty {
       color: var(--dd-text-muted);
       font-size: 14px;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 48px 24px;
+      border: 1px dashed var(--dd-border);
+      border-radius: 20px;
+      background: var(--dd-card);
+    }
+
+    .empty-state sp-icon-checkmark-circle {
+      width: 32px;
+      height: 32px;
+      color: var(--dd-accent);
+      margin-bottom: 4px;
+    }
+
+    .empty-state h2 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .empty-state p {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      color: var(--dd-text-muted);
+      max-width: 360px;
+    }
+
+    .section-divider {
+      margin: 32px 0 24px;
     }
 
     .timer {
@@ -211,16 +287,38 @@ export class TasksView extends StoreConnectedElement {
 
   override render() {
     const tasks = store.data.tasks.filter((t) => this.matches(t));
+    const hasAnyTasks = store.data.tasks.length > 0;
 
     return html`
       <div class="header">
-        <h1>Today's tasks</h1>
-        <add-task-dialog></add-task-dialog>
+        <div>
+          <h1>Tasks</h1>
+          <p>Add, assign, and complete your tasks for today.</p>
+        </div>
+        <add-task-dialog hide-trigger></add-task-dialog>
       </div>
       ${tasks.length === 0
-        ? html`<p class="empty">No tasks match your search.</p>`
+        ? hasAnyTasks
+          ? html`<p class="empty">No tasks match your search.</p>`
+          : html`
+              <div class="empty-state">
+                <sp-icon-checkmark-circle></sp-icon-checkmark-circle>
+                <h2>No tasks yet</h2>
+                <p>Add your first task to start tracking what you're working on today.</p>
+                <sp-button variant="accent" @click=${() => this.addTaskDialogEl?.openDialog()}>
+                  Add a task
+                </sp-button>
+              </div>
+            `
         : html`
             <div class="list">
+              <button
+                class="add-task-card"
+                @click=${() => this.addTaskDialogEl?.openDialog()}
+              >
+                <sp-icon-add-circle></sp-icon-add-circle>
+                <span>Add task</span>
+              </button>
               ${repeat(
                 tasks,
                 (t) => t.id,
@@ -243,6 +341,7 @@ export class TasksView extends StoreConnectedElement {
                             : html`<span class="task-project">No project</span>`}
                         </div>
                         <div class="badges">
+                          <sp-badge size="s" variant="neutral" style=${roleSubtleStyle(t.role)}>${t.role}</sp-badge>
                           <sp-badge size="s" variant="neutral" style=${prioritySubtleStyle(t.priority)}>${t.priority}</sp-badge>
                           <sp-badge size="s" variant="neutral" style=${reviewSubtleStyle(t.reviewStatus)}>${t.reviewStatus}</sp-badge>
                         </div>
@@ -336,6 +435,8 @@ export class TasksView extends StoreConnectedElement {
               )}
             </div>
           `}
+      <sp-divider size="s" class="section-divider"></sp-divider>
+      <backlog-view .searchQuery=${this.searchQuery}></backlog-view>
     `;
   }
 }

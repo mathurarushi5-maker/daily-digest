@@ -4,13 +4,14 @@ import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-add.js";
 import { store } from "../../store/store.js";
-import type { Priority, ReviewStatus } from "../../types.js";
+import type { ContributorRole, Priority, ReviewStatus } from "../../types.js";
 
 interface OverlayTriggerLike extends HTMLElement {
   open: string | undefined;
 }
 
 const PRIORITIES: Priority[] = ["Low", "Medium", "High", "Urgent"];
+const ROLES: ContributorRole[] = ["Design", "PM", "Engineering"];
 const REVIEW_STATUSES: ReviewStatus[] = [
   "Not needed",
   "Pending review",
@@ -24,6 +25,11 @@ export class AddTaskDialog extends LitElement {
   @property({ type: String })
   buttonLabel = "Add task";
 
+  /** Hides the built-in trigger button while keeping it functional, so an external
+   *  element (e.g. an empty-state CTA) can call `openDialog()` instead. */
+  @property({ type: Boolean, attribute: "hide-trigger", reflect: true })
+  hideTrigger = false;
+
   @state()
   private title = "";
 
@@ -32,6 +38,9 @@ export class AddTaskDialog extends LitElement {
 
   @state()
   private priority: Priority = "Medium";
+
+  @state()
+  private role: ContributorRole = "Design";
 
   @state()
   private reviewStatus: ReviewStatus = "Not needed";
@@ -70,6 +79,12 @@ export class AddTaskDialog extends LitElement {
     sp-textfield {
       width: 100%;
     }
+
+    :host([hide-trigger]) sp-button[slot="trigger"] {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
+    }
   `;
 
   private get valid(): boolean {
@@ -80,10 +95,16 @@ export class AddTaskDialog extends LitElement {
     if (this.trigger) this.trigger.open = undefined;
   }
 
+  /** Opens the dialog programmatically (e.g. from an empty-state call-to-action elsewhere). */
+  openDialog(): void {
+    if (this.trigger) this.trigger.open = "click";
+  }
+
   private reset(): void {
     this.title = "";
     this.projectId = "";
     this.priority = "Medium";
+    this.role = "Design";
     this.reviewStatus = "Not needed";
     this.link = "";
   }
@@ -95,6 +116,7 @@ export class AddTaskDialog extends LitElement {
       title: this.title.trim(),
       projectId: this.projectId || null,
       priority: this.priority,
+      role: this.role,
       reviewStatus: this.reviewStatus,
       link: this.link,
     });
@@ -152,6 +174,22 @@ export class AddTaskDialog extends LitElement {
                     PRIORITIES,
                     (p) => p,
                     (p) => html`<sp-menu-item value=${p}>${p}</sp-menu-item>`
+                  )}
+                </sp-picker>
+              </div>
+              <div>
+                <sp-field-label for="task-role">Role</sp-field-label>
+                <sp-picker
+                  id="task-role"
+                  label="Role"
+                  value=${this.role}
+                  @change=${(e: Event) =>
+                    (this.role = (e.target as HTMLSelectElement).value as ContributorRole)}
+                >
+                  ${repeat(
+                    ROLES,
+                    (r) => r,
+                    (r) => html`<sp-menu-item value=${r}>${r}</sp-menu-item>`
                   )}
                 </sp-picker>
               </div>

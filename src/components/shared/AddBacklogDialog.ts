@@ -1,5 +1,5 @@
 import { LitElement, html, css } from "lit";
-import { customElement, query, state } from "lit/decorators.js";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { repeat } from "lit/directives/repeat.js";
 import "@spectrum-web-components/bundle/elements.js";
 import "@spectrum-web-components/icons-workflow/icons/sp-icon-add.js";
@@ -15,6 +15,11 @@ const CATEGORIES: BacklogCategory[] = ["Design debt", "Research", "Idea", "Futur
 /** Dialog + trigger button for adding a backlog item. */
 @customElement("add-backlog-dialog")
 export class AddBacklogDialog extends LitElement {
+  /** Hides the built-in trigger button while keeping it functional, so an external
+   *  element (e.g. an empty-state CTA) can call `openDialog()` instead. */
+  @property({ type: Boolean, attribute: "hide-trigger", reflect: true })
+  hideTrigger = false;
+
   @state()
   private title = "";
 
@@ -35,13 +40,28 @@ export class AddBacklogDialog extends LitElement {
       display: flex;
       flex-direction: column;
       gap: 16px;
-      min-width: 300px;
+      width: 300px;
+      max-width: 100%;
+      padding: 2px 3px;
+      box-sizing: border-box;
     }
 
     @media (min-width: 560px) {
       form {
-        min-width: 400px;
+        width: 400px;
       }
+    }
+
+    sp-textfield,
+    sp-picker {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    :host([hide-trigger]) sp-button[slot="trigger"] {
+      position: absolute;
+      visibility: hidden;
+      pointer-events: none;
     }
   `;
 
@@ -51,6 +71,11 @@ export class AddBacklogDialog extends LitElement {
 
   private close(): void {
     if (this.trigger) this.trigger.open = undefined;
+  }
+
+  /** Opens the dialog programmatically (e.g. from an empty-state call-to-action elsewhere). */
+  openDialog(): void {
+    if (this.trigger) this.trigger.open = "click";
   }
 
   private reset(): void {
