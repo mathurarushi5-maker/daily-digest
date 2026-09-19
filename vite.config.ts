@@ -5,7 +5,6 @@ import checker from "vite-plugin-checker";
 // https://vitejs.dev/config/
 export default defineConfig(({ command, isPreview }) => {
   return {
-    base: command === "build" ? "/daily-digest/" : "/",
     server: { https: {} },
     plugins: [
       mkcert(),

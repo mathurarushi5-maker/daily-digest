@@ -8,15 +8,6 @@ importers:
 
   .:
     dependencies:
-      '@adtech/protopack-services-all':
-        specifier: latest
-        version: 2.2.0
-      '@identity/imslib':
-        specifier: ^0.47.0
-        version: 0.47.0
-      '@lit/context':
-        specifier: ^1.1.6
-        version: 1.1.6
       '@spectrum-web-components/bundle':
         specifier: 1.11.2
         version: 1.11.2
@@ -29,15 +20,6 @@ importers:
       '@spectrum-web-components/theme':
         specifier: 1.11.2
         version: 1.11.2
-      '@uec-labs/sidenav':
-        specifier: 1.2.1
-        version: 1.2.1
-      '@unified-experience-components/account-menu':
-        specifier: 2.0.37
-        version: 2.0.37
-      '@unified-experience-components/header':
-        specifier: 1.4.37
-        version: 1.4.37
       lit:
         specifier: ^3.3.1
         version: 3.3.2
@@ -71,30 +53,6 @@ importers:
         version: 1.17.10(vite@6.4.1)
 
 packages:
-
-  '@adtech/protopack-services-adobe3p@2.2.0':
-    resolution: {integrity: sha512-xXekFL8dEXv0ixdu/n3QJF67eQHQESpF8IGxKRrL9z0dIqfY+RIrOPPvH3LZCbYb35doTmaXAIl2EsZWj9YlMQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-adobe3p/-/@adtech/protopack-services-adobe3p-2.2.0.tgz}
-
-  '@adtech/protopack-services-all@2.2.0':
-    resolution: {integrity: sha512-didEEZpCTDeVfxPPS30CNvEdcVBVtviJnzAtSaGGIpcUqU3bjltmIs5Z63MinGwUYQJoiz2wbPZJFNvNrTdHXw==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-all/-/@adtech/protopack-services-all-2.2.0.tgz}
-
-  '@adtech/protopack-services-asana@2.2.0':
-    resolution: {integrity: sha512-EXCvmVpPwaUV6S4WuOofdVT5kOLIntBsTvwzBAV9cAZ5g+lb9Qs+6ta2cFkKoJcGLpnTO2Lw+bDEvcmVbE3lGg==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-asana/-/@adtech/protopack-services-asana-2.2.0.tgz}
-
-  '@adtech/protopack-services-core@2.2.0':
-    resolution: {integrity: sha512-NlQjRBnI0A1I+V3VPYRJ3LKJuWtkKUBANGKSVySb2IqXYmq+tkNSjUob0A3AzlE38YHVMlkFG1wwdWCVi6UCIA==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-core/-/@adtech/protopack-services-core-2.2.0.tgz}
-
-  '@adtech/protopack-services-digital-imaging@2.2.0':
-    resolution: {integrity: sha512-rTt9b7/LRSEjp7SOnt1oJS4z1JXVUU3GYm4ff6vAvjJ/sLa3ISehjl1My8X5wQOHZ1G6mG+Gp8QgUsJ7V+Nb1w==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-digital-imaging/-/@adtech/protopack-services-digital-imaging-2.2.0.tgz}
-
-  '@adtech/protopack-services-firefly@2.2.0':
-    resolution: {integrity: sha512-MTgJnKudXmvi9GwKZPpzklcveYUCedhGADBdcn2MwQm/KbAxba4VdARfocGe9vRUqCSRaOluEs29vdckGtkIVA==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-firefly/-/@adtech/protopack-services-firefly-2.2.0.tgz}
-
-  '@adtech/protopack-services-photoshop@2.2.0':
-    resolution: {integrity: sha512-rFNt5kd7Sgq4dGc+HN1q9EaXAubXn/qPI58y5bLo1s7E3NCGEDQJzzBlYYUBcGo/pGLe/vcjXyiVASjsPIqnvQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-photoshop/-/@adtech/protopack-services-photoshop-2.2.0.tgz}
-
-  '@adtech/protopack-services-stock@2.2.0':
-    resolution: {integrity: sha512-+j09U5x5YfrAFHbj9+CTe+4hW4reQNK9EbhhxvtZnHtVny8GoQarq/SvWnyIWwPxs6Q7zjat53R3Lvogo/PLKQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adtech-release/@adtech/protopack-services-stock/-/@adtech/protopack-services-stock-2.2.0.tgz}
 
   '@babel/code-frame@7.29.0':
     resolution: {integrity: sha512-9NhCeYjq9+3uxgdtp20LSiJXJvN0FeCtNGpJxuMFZ1Kv3cWUNb6DOhJwUvcVCzKGR66cw4njwM6hrJLqgOwbcw==}
@@ -326,26 +284,17 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@identity/imslib@0.47.0':
-    resolution: {integrity: sha512-1RmFOI8JxU9ik5cDL87CxClVRQe2+1km1mTkpilH0FOHUwjJSdWafOfCZH99icA/GOpnnLOn87oJJduino0CeQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-adobe-release/@identity/imslib/-/@identity/imslib-0.47.0.tgz}
-
   '@internationalized/number@3.6.5':
     resolution: {integrity: sha512-6hY4Kl4HPBvtfS62asS/R22JzNNy8vi/Ssev7x6EobfCp+9QIB2hKvI2EtbdJ0VSQacxVNtqhE/NmF/NZ0gm6g==}
 
   '@lit-labs/observers@2.0.2':
     resolution: {integrity: sha512-eZb5+W9Cb0e/Y5m1DNxBSGTvGB2TAVTGMnTxL/IzFhPQEcZIAHewW1eVBhN8W07A5tirRaAmmF6fGL1V20p3gQ==}
 
-  '@lit-labs/observers@2.1.0':
-    resolution: {integrity: sha512-oeQ2tvi/ygq7S+VgnXIInMKHHFPFqvIV9j2zBzpCwl33cWviT2ltuxNpbd11etwtUVsM8woKQzfVnrc80PKhKA==}
-
   '@lit-labs/ssr-dom-shim@1.5.1':
     resolution: {integrity: sha512-Aou5UdlSpr5whQe8AA/bZG0jMj96CoJIWbGfZ91qieWu5AWUMKw8VR/pAkQkJYvBNhmCcWnZlyyk5oze8JIqYA==}
 
   '@lit-labs/virtualizer@2.0.12':
     resolution: {integrity: sha512-sL7AXhacSdzOJLEQFcPCrV7tu2rZQ10upeGMAxKmTT0Ae4kBFV8nwlFiUEQPBt1idUsAkiDG1yN91IgUWQXVNQ==}
-
-  '@lit/context@1.1.6':
-    resolution: {integrity: sha512-M26qDE6UkQbZA2mQ3RjJ3Gzd8TxP+/0obMgE5HfkfLhEEyYE3Bui4A5XHiGPjy0MUGAyxB3QgVuw2ciS0kHn6A==}
 
   '@lit/reactive-element@2.1.2':
     resolution: {integrity: sha512-pbCDiVMnne1lYUIaYNN5wrwQXDtHaYtg7YEFPeW+hws6U47WeFvISGUWekPGKWOP1ygrs0ef0o1VJMk1exos5A==}
@@ -780,24 +729,6 @@ packages:
     resolution: {integrity: sha512-KiROIzYdEV85YygXw6BI/Dx4fnBlFQu6Mq4QE4MOH9fFnhohw6wX/OAvDY2/C+ut0I3RSPKenvZJIVYqJNkhEw==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@uec-labs/sidenav@1.2.1':
-    resolution: {integrity: sha512-XLnbvBsO9sh1T+uQ7SG6e2r9crT0SgkNz4amdAfHX8F6VNn9Jxu92sF3GqrrI+MnoDj/WkT2uf3IZ2H49C98Yw==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-uec-labs-release/@uec-labs/sidenav/-/@uec-labs/sidenav-1.2.1.tgz}
-
-  '@uec-labs/truncated@0.1.37':
-    resolution: {integrity: sha512-I3WDvldVoNd0od6ZS/k2/Srm6t2khjAIlBth+QELBsTcwcLiryZeh1rU/OvqcosDsQ0Rgpn9yW6x/K18Jo39+g==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-uec-labs-release/@uec-labs/truncated/-/@uec-labs/truncated-0.1.37.tgz}
-
-  '@unified-experience-components/account-menu@2.0.37':
-    resolution: {integrity: sha512-ZH6Pk8ja3lvSmCNZ7jyMO7Vb6as1yy6ylZMu3kY7vY+BJzQBSpQbkEdgJhJ9vD/BKAHE+ZKM/jl6yQDT/vFO0Q==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-unified-experience-components-release/@unified-experience-components/account-menu/-/@unified-experience-components/account-menu-2.0.37.tgz}
-
-  '@unified-experience-components/header@1.4.37':
-    resolution: {integrity: sha512-7s7h3d9bH2t4FwPpuozIcuk4uDGcP0s2LJsgZF9leSK8uaDF7XusBJR/wUP6G6F5T+VZZh5jBDriq+5iBpdJkg==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-unified-experience-components-release/@unified-experience-components/header/-/@unified-experience-components/header-1.4.37.tgz}
-
-  '@unified-experience-components/profile@1.2.39':
-    resolution: {integrity: sha512-JwYtMu0tKBgH0Vx84hkh0htR5Hti+r/sN/2KbeAaQA6yX0eNArtGfFkaTnBjXPAxrgo0YELiR9+23MeZuBiruA==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-unified-experience-components-release/@unified-experience-components/profile/-/@unified-experience-components/profile-1.2.39.tgz}
-
-  '@unified-experience-components/utilities@2.1.3':
-    resolution: {integrity: sha512-CJmIWllxx4UGFmFa1OYt9k4jQBQAiBZQmXe7i9AyQxQvhnoUhJcRDLsyERw6hs/i89eqGYqgz3yqWL7pHZGdIQ==, tarball: https://artifactory.corp.adobe.com/artifactory/api/npm/npm-unified-experience-components-release/@unified-experience-components/utilities/-/@unified-experience-components/utilities-2.1.3.tgz}
-
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
     peerDependencies:
@@ -870,9 +801,6 @@ packages:
 
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
-
-  core-js@3.48.0:
-    resolution: {integrity: sha512-zpEHTy1fjTMZCKLHUZoVeylt9XrzaIN2rbPXEt0k+q7JE5CkCZdo6bNq55bn24a69CH7ErAVLKijxJja4fw+UQ==}
 
   cross-spawn@7.0.6:
     resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
@@ -1273,9 +1201,6 @@ packages:
     peerDependencies:
       typescript: '>=4.8.4'
 
-  ts-polyfill@3.8.2:
-    resolution: {integrity: sha512-x0M4kx+FObO88sedZ1zld+YX+GvcgaYSVnHspNftI4GRT86FTBy41O89ztKfvue0XtaKpb8WBpPZsh82hy3Ncw==}
-
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
@@ -1406,42 +1331,6 @@ packages:
     engines: {node: '>=10'}
 
 snapshots:
-
-  '@adtech/protopack-services-adobe3p@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
-
-  '@adtech/protopack-services-all@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-adobe3p': 2.2.0
-      '@adtech/protopack-services-asana': 2.2.0
-      '@adtech/protopack-services-core': 2.2.0
-      '@adtech/protopack-services-digital-imaging': 2.2.0
-      '@adtech/protopack-services-firefly': 2.2.0
-      '@adtech/protopack-services-photoshop': 2.2.0
-      '@adtech/protopack-services-stock': 2.2.0
-
-  '@adtech/protopack-services-asana@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
-
-  '@adtech/protopack-services-core@2.2.0': {}
-
-  '@adtech/protopack-services-digital-imaging@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
-
-  '@adtech/protopack-services-firefly@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
-
-  '@adtech/protopack-services-photoshop@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
-
-  '@adtech/protopack-services-stock@2.2.0':
-    dependencies:
-      '@adtech/protopack-services-core': 2.2.0
 
   '@babel/code-frame@7.29.0':
     dependencies:
@@ -1599,19 +1488,11 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@identity/imslib@0.47.0':
-    dependencies:
-      ts-polyfill: 3.8.2
-
   '@internationalized/number@3.6.5':
     dependencies:
       '@swc/helpers': 0.5.19
 
   '@lit-labs/observers@2.0.2':
-    dependencies:
-      '@lit/reactive-element': 2.1.2
-
-  '@lit-labs/observers@2.1.0':
     dependencies:
       '@lit/reactive-element': 2.1.2
 
@@ -1621,10 +1502,6 @@ snapshots:
     dependencies:
       lit: 3.3.2
       tslib: 2.8.1
-
-  '@lit/context@1.1.6':
-    dependencies:
-      '@lit/reactive-element': 2.1.2
 
   '@lit/reactive-element@2.1.2':
     dependencies:
@@ -2443,61 +2320,6 @@ snapshots:
       '@typescript-eslint/types': 8.56.1
       eslint-visitor-keys: 5.0.1
 
-  '@uec-labs/sidenav@1.2.1':
-    dependencies:
-      '@spectrum-web-components/base': 1.11.2
-      '@spectrum-web-components/icons-workflow': 1.11.2
-      '@spectrum-web-components/overlay': 1.11.2
-      '@spectrum-web-components/reactive-controllers': 1.11.2
-      '@spectrum-web-components/tooltip': 1.11.2
-
-  '@uec-labs/truncated@0.1.37':
-    dependencies:
-      '@spectrum-web-components/base': 1.11.2
-
-  '@unified-experience-components/account-menu@2.0.37':
-    dependencies:
-      '@spectrum-web-components/action-button': 1.11.2
-      '@spectrum-web-components/avatar': 1.11.2
-      '@spectrum-web-components/badge': 1.11.2
-      '@spectrum-web-components/base': 1.11.2
-      '@spectrum-web-components/button': 1.11.2
-      '@spectrum-web-components/divider': 1.11.2
-      '@spectrum-web-components/icons-ui': 1.11.2
-      '@spectrum-web-components/icons-workflow': 1.11.2
-      '@spectrum-web-components/menu': 1.11.2
-      '@spectrum-web-components/overlay': 1.11.2
-      '@spectrum-web-components/popover': 1.11.2
-      '@spectrum-web-components/styles': 1.11.2
-      '@spectrum-web-components/tooltip': 1.11.2
-      '@uec-labs/truncated': 0.1.37
-      '@unified-experience-components/profile': 1.2.39
-      '@unified-experience-components/utilities': 2.1.3
-
-  '@unified-experience-components/header@1.4.37':
-    dependencies:
-      '@spectrum-web-components/action-group': 1.11.2
-      '@spectrum-web-components/action-menu': 1.11.2
-      '@spectrum-web-components/avatar': 1.11.2
-      '@spectrum-web-components/base': 1.11.2
-      '@spectrum-web-components/button': 1.11.2
-      '@spectrum-web-components/divider': 1.11.2
-      '@spectrum-web-components/icons-workflow': 1.11.2
-      '@spectrum-web-components/link': 1.11.2
-      '@spectrum-web-components/picker': 1.11.2
-      '@unified-experience-components/utilities': 2.1.3
-
-  '@unified-experience-components/profile@1.2.39':
-    dependencies:
-      '@spectrum-web-components/avatar': 1.11.2
-      '@spectrum-web-components/base': 1.11.2
-      '@spectrum-web-components/link': 1.11.2
-      '@spectrum-web-components/styles': 1.11.2
-
-  '@unified-experience-components/utilities@2.1.3':
-    dependencies:
-      '@lit-labs/observers': 2.1.0
-
   acorn-jsx@5.3.2(acorn@8.16.0):
     dependencies:
       acorn: 8.16.0
@@ -2569,8 +2391,6 @@ snapshots:
       delayed-stream: 1.0.0
 
   concat-map@0.0.1: {}
-
-  core-js@3.48.0: {}
 
   cross-spawn@7.0.6:
     dependencies:
@@ -2990,10 +2810,6 @@ snapshots:
   ts-api-utils@2.4.0(typescript@5.7.3):
     dependencies:
       typescript: 5.7.3
-
-  ts-polyfill@3.8.2:
-    dependencies:
-      core-js: 3.48.0
 
   tslib@2.8.1: {}
 
