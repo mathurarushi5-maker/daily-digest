@@ -1,5 +1,3 @@
-import "./utils/IMS.js";
-import "./contexts/IMSProvider.js";
 import "./components/App.js";
 import "./index.css";
 import "@spectrum-web-components/styles";
@@ -9,9 +7,7 @@ import { customElement } from "lit/decorators.js";
 @customElement("app-wrapper")
 export class AppWrapper extends LitElement {
   override render() {
-    return html`<ims-provider>
-      <app-root></app-root>
-    </ims-provider>`;
+    return html`<app-root></app-root>`;
   }
 }
 

@@ -1,66 +1,251 @@
 import { LitElement, html, css } from "lit";
-import { customElement, state, property } from "lit/decorators.js";
-import { consume } from "@lit/context";
+import { customElement, state } from "lit/decorators.js";
 import "@spectrum-web-components/theme/sp-theme.js";
 import "@spectrum-web-components/theme/src/spectrum-two/themes.js";
-import "@uec-labs/sidenav/ue-sidenav.js";
-import "@uec-labs/sidenav/ue-sidenav-item.js";
-import "@uec-labs/sidenav/ue-sidenav-create-button.js";
-import "@unified-experience-components/header/ue-header-container.js";
-import "@unified-experience-components/account-menu/ue-account-menu.js";
-import "@unified-experience-components/account-menu/ue-account-popover.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-home.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-app.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-cloud.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-contrast.js";
-import "@spectrum-web-components/icons-workflow/icons/sp-icon-folder.js";
 import "@spectrum-web-components/bundle/elements.js";
-import { IMSContext } from "../contexts/IMSContext.js";
-import type { Ims } from "../utils/IMS.js";
-import "./HomeContent.js";
-import "./MyContent.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-home.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-briefcase.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-list-bulleted.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-checkmark-circle.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-layers.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-menu.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-close.js";
+import "@spectrum-web-components/icons-workflow/icons/sp-icon-calendar.js";
+import { store } from "../store/store.js";
+import { initials } from "../utils/format.js";
+import "./shared/ToastManager.js";
+import "./shared/AddProjectDialog.js";
+import "./shared/MeetingsPanel.js";
+import "./shared/ProfileCard.js";
+import "./DashboardView.js";
+import "./ProjectsView.js";
+import "./TicketsView.js";
+import "./TasksView.js";
+import "./BacklogView.js";
 
+type Route = "dashboard" | "projects" | "tickets" | "tasks" | "backlog";
+
+const ROUTES: { id: Route; label: string }[] = [
+  { id: "dashboard", label: "Dashboard" },
+  { id: "projects", label: "Projects" },
+  { id: "tickets", label: "Jira tickets" },
+  { id: "tasks", label: "Today's tasks" },
+  { id: "backlog", label: "Backlog" },
+];
+
+const CURRENT_USER = "Jordan Reyes";
+const CURRENT_USER_DESIGNATION = "Senior Product Designer";
+const CURRENT_USER_LINKS = {
+  linkedin: "https://linkedin.com/in/jordanreyes",
+  dribbble: "https://dribbble.com/jordanreyes",
+  portfolio: "https://jordanreyes.design",
+};
 
 @customElement("app-root")
 export class App extends LitElement {
   @state()
-  private colorMode: "light" | "dark" = "light";
+  private currentRoute: Route = "dashboard";
 
   @state()
-  private currentRoute: string = "home";
+  private searchQuery = "";
 
-  @consume({ context: IMSContext, subscribe: true })
-  @property({ attribute: false })
-  ims: Ims | null = null;
+  @state()
+  private mobileSidebarOpen = false;
+
+  @state()
+  private meetingsPanelOpen = false;
 
   static override styles = css`
     :host {
-      display: flex;
-      background-color: var(--spectrum-global-color-gray-100);
+      display: block;
+      min-height: 100vh;
     }
 
-    .root {
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      background: var(--dd-bg);
+    }
+
+    .sidebar {
+      width: 260px;
+      flex-shrink: 0;
+      background: var(--dd-sidebar-bg);
+      color: var(--dd-sidebar-text);
       display: flex;
       flex-direction: column;
+      padding: 24px 16px;
+      box-sizing: border-box;
+      gap: 20px;
+      position: sticky;
+      top: 0;
       height: 100vh;
-      width: 100vw;
+      overflow-y: auto;
     }
 
-    .main-area {
+    .brand {
       display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 8px;
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--dd-accent-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: var(--dd-sidebar-bg);
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .create-button {
+      width: 100%;
+    }
+
+    sp-sidenav {
       flex: 1;
-      background-color: var(--spectrum-global-color-gray-100);
+    }
+
+    sp-sidenav-item[selected] {
+      --mod-sidenav-item-background-default-selected: rgba(255, 255, 255, 0.12);
+      --mod-sidenav-background-hover-selected: rgba(255, 255, 255, 0.18);
+      --mod-sidenav-background-key-focus-selected: rgba(255, 255, 255, 0.18);
+      --mod-sidenav-border-radius: 12px;
+      --mod-sidenav-gap: 0px;
+      display: block;
+      margin-block-end: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    sp-sidenav-item:not([selected]):hover {
+      --mod-sidenav-background-hover: rgba(255, 255, 255, 0.12);
+      --mod-sidenav-border-radius: 12px;
+      --mod-sidenav-gap: 0px;
+      display: block;
+      margin-block-end: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px 32px;
+      flex-wrap: wrap;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    sp-search {
+      max-width: 360px;
+      width: 100%;
+      --mod-search-border-radius: 999px;
+    }
+
+    .calendar-toggle {
+      background: var(--dd-pill-bg);
+      border: 1px solid var(--dd-border);
+      border-radius: 50%;
     }
 
     .content {
-      border-top-left-radius: var(--spectrum-global-dimension-size-100);
       flex: 1;
-      padding: 32px;
-      background-color: white;
+      padding: 0 32px 32px;
+      box-sizing: border-box;
     }
 
-    ue-sidenav {
-      height: 100%;
+    .backdrop {
+      display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .sidebar {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-start: 0;
+        z-index: 300;
+        transform: translateX(-100%);
+        transition: transform 0.2s ease;
+        box-shadow: 8px 0 24px rgba(0, 0, 0, 0.15);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .backdrop.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.3);
+        z-index: 250;
+      }
+
+      .content {
+        padding: 0 20px 24px;
+      }
+
+      .topbar {
+        padding: 16px 20px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .topbar-left {
+        min-width: 0;
+      }
+
+      sp-search {
+        max-width: none;
+      }
+
+      .profile-pill {
+        align-self: flex-end;
+      }
     }
   `;
 
@@ -68,17 +253,6 @@ export class App extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
-    // Load color mode preference from localStorage or system preference
-    const stored = localStorage.getItem("colorMode");
-    if (stored === "dark" || stored === "light") {
-      this.colorMode = stored;
-    } else {
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      this.colorMode = prefersDark ? "dark" : "light";
-    }
-
     this.updateRouteFromHash();
     window.addEventListener("hashchange", this.hashChangeHandler);
   }
@@ -89,142 +263,173 @@ export class App extends LitElement {
   }
 
   private updateRouteFromHash(): void {
-    const hash = window.location.hash.slice(1) || "home";
-    this.currentRoute = hash;
+    const hash = window.location.hash.slice(1) as Route;
+    this.currentRoute = ROUTES.some((r) => r.id === hash) ? hash : "dashboard";
+    this.mobileSidebarOpen = false;
   }
 
-  private toggleColorMode(): void {
-    this.colorMode = this.colorMode === "light" ? "dark" : "light";
-    localStorage.setItem("colorMode", this.colorMode);
+  private navigate(route: Route): void {
+    window.location.hash = route;
   }
 
-  private handleSignIn(): void {
-    this.ims?.adobeIMS?.signIn();
+  private toggleMobileSidebar(): void {
+    this.mobileSidebarOpen = !this.mobileSidebarOpen;
   }
 
-  private handleLogout = (): void => {
-    this.ims?.logout();
-  };
+  private toggleMeetingsPanel(): void {
+    this.meetingsPanelOpen = !this.meetingsPanelOpen;
+  }
 
-  private getInitialsAvatar(name: string): string {
-    const initials = name
-      .split(" ")
-      .map((part) => part[0])
-      .slice(0, 2)
-      .join("")
-      .toUpperCase();
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100">
-      <rect width="100" height="100" rx="50" fill="%234b4b4b"/>
-      <text x="50" y="50" text-anchor="middle" dominant-baseline="central"
-        font-family="Adobe Clean, sans-serif" font-size="40" font-weight="700"
-        fill="white">${initials}</text>
-    </svg>`;
-    return `data:image/svg+xml,${svg}`;
+  private closeMeetingsPanel(): void {
+    this.meetingsPanelOpen = false;
+  }
+
+  private handleSearchInput(event: Event): void {
+    this.searchQuery = (event.target as HTMLInputElement).value;
   }
 
   private renderRouteContent() {
     switch (this.currentRoute) {
-      case "my-content":
-        return html`<my-content></my-content>`;
-      case "home":
+      case "projects":
+        return html`<projects-view .searchQuery=${this.searchQuery}></projects-view>`;
+      case "tickets":
+        return html`<tickets-view .searchQuery=${this.searchQuery}></tickets-view>`;
+      case "tasks":
+        return html`<tasks-view .searchQuery=${this.searchQuery}></tasks-view>`;
+      case "backlog":
+        return html`<backlog-view .searchQuery=${this.searchQuery}></backlog-view>`;
+      case "dashboard":
       default:
-        return html`<home-content></home-content>`;
+        return html`<dashboard-view .searchQuery=${this.searchQuery}></dashboard-view>`;
+    }
+  }
+
+  private routeIcon(route: Route) {
+    switch (route) {
+      case "dashboard":
+        return html`<sp-icon-home slot="icon"></sp-icon-home>`;
+      case "projects":
+        return html`<sp-icon-briefcase slot="icon"></sp-icon-briefcase>`;
+      case "tickets":
+        return html`<sp-icon-list-bulleted slot="icon"></sp-icon-list-bulleted>`;
+      case "tasks":
+        return html`<sp-icon-checkmark-circle slot="icon"></sp-icon-checkmark-circle>`;
+      case "backlog":
+        return html`<sp-icon-layers slot="icon"></sp-icon-layers>`;
+      default:
+        return html``;
     }
   }
 
   override render() {
-    const isSignedIn = !!this.ims?.tokenData?.token;
-    const profile = this.ims?.profileData;
-    const copyrightLabel = `Copyright © ${new Date().getFullYear()} Adobe. All rights reserved.`;
-
     return html`
-      <sp-theme color=${this.colorMode} scale="medium" system="spectrum-two">
-        <div class="root">
-          <ue-header-container
-            style=${`--ue-header-min-height-desktop: 56px; ${
-              this.colorMode === "dark"
-                ? "background: var(--spectrum-background-layer-1-color)"
-                : ""
-            }`}
-            ?isSignedIn=${isSignedIn}
-          >
-            <sp-icon-app size="xxl" slot="brand" label="logo"></sp-icon-app>
-            <span
-              slot="doc-meta"
-              style="margin-bottom: 6px; margin-right: 6px; display: flex; align-items: center; gap: 6px;"
-            >
-              <sp-icon-cloud slot="icon"></sp-icon-cloud>
-              <p>App Name</p>
-            </span>
-            <sp-action-button
-              quiet
-              slot="utilities"
-              label=${this.colorMode === "light"
-                ? "Switch to dark color mode"
-                : "Switch to light color mode"}
-              @click=${this.toggleColorMode}
-            >
-              <sp-icon-contrast slot="icon" size="s"></sp-icon-contrast>
-            </sp-action-button>
-            <ue-account-menu
-              slot="account-menu"
-              @ue-sign-in=${this.handleSignIn}
-            >
-              ${isSignedIn && profile
-                ? html`
-                    <ue-account-popover
-                      username=${profile.displayName || profile.name || "User"}
-                      email=${profile.email || ""}
-                      avatar=${this.getInitialsAvatar(profile.displayName || profile.name || "User")}
-                      org="Spectrum Design System"
-                      manage="https://account.adobe.com"
-                      local-label="Quick Links"
-                      copyright-label=${copyrightLabel}
-                      @ue-sign-out=${this.handleLogout}
-                    >
-                      <sp-menu-item slot="local" @click=${() => {}}>
-                        Custom link 1
-                      </sp-menu-item>
-
-                      <sp-menu-item slot="legal" @click=${() => {}}>
-                        Privacy
-                      </sp-menu-item>
-                    </ue-account-popover>
-                  `
-                : html``}
-            </ue-account-menu>
-          </ue-header-container>
+      <sp-theme
+        color="light"
+        scale="medium"
+        system="spectrum-two"
+        style="
+          --spectrum-accent-color-900: var(--dd-accent);
+          --spectrum-accent-color-1000: #244a37;
+          --spectrum-accent-color-1100: #1a3628;
+          --spectrum-accent-color-200: #dcefe4;
+          --spectrum-accent-color-300: #c2e3d0;
+        "
+      >
+        <div class="shell">
           <div
-            class="main-area"
-            style=${this.colorMode === "dark" &&
-            "background: var(--spectrum-background-layer-1-color)"}
-          >
-            <ue-sidenav active-id=${this.currentRoute}>
-              <ue-sidenav-create-button
-                slot="create-button"
-                accessible-label="Create"
+            class="backdrop ${this.mobileSidebarOpen ? "open" : ""}"
+            @click=${this.toggleMobileSidebar}
+          ></div>
+          <nav class="sidebar ${this.mobileSidebarOpen ? "open" : ""}" aria-label="Primary">
+            <sp-theme color="dark" system="spectrum-two" style="display:contents;">
+              <div class="brand">
+                <span class="brand-mark">DD</span>
+                <span class="brand-name">Daily Digest</span>
+                <sp-action-button
+                  class="menu-toggle"
+                  quiet
+                  size="s"
+                  label="Close navigation"
+                  style="margin-inline-start:auto;"
+                  @click=${this.toggleMobileSidebar}
+                >
+                  <sp-icon-close slot="icon"></sp-icon-close>
+                </sp-action-button>
+              </div>
+            </sp-theme>
+
+            <!--
+              Rendered outside the dark sp-theme: its modal dialog is portalled to the
+              document root by the overlay system, so it must stay in the ambient
+              light theme to get a proper background and centered placement.
+            -->
+            <add-project-dialog class="create-button"></add-project-dialog>
+
+            <sp-theme color="dark" system="spectrum-two" style="display:contents;">
+              <sp-sidenav
+                label="Main navigation"
+                value=${this.currentRoute}
+                manage-tab-index
+                @change=${(e: Event) => {
+                  const value = (e.target as HTMLElement & { value: string }).value as Route;
+                  this.navigate(value);
+                }}
               >
-                New File
-              </ue-sidenav-create-button>
-              <ue-sidenav-item id="home" label="Home" href="#home">
-                <sp-icon-home slot="icon"></sp-icon-home>
-              </ue-sidenav-item>
-              <ue-sidenav-item
-                id="my-content"
-                label="My Content"
-                href="#my-content"
+                ${ROUTES.map(
+                  (r) => html`
+                    <sp-sidenav-item value=${r.id} href="#${r.id}" label=${r.label}>
+                      ${this.routeIcon(r.id)}
+                    </sp-sidenav-item>
+                  `
+                )}
+              </sp-sidenav>
+
+              <profile-card
+                .name=${CURRENT_USER}
+                .designation=${CURRENT_USER_DESIGNATION}
+                .avatarInitials=${initials(CURRENT_USER)}
+                .links=${CURRENT_USER_LINKS}
+              ></profile-card>
+            </sp-theme>
+          </nav>
+
+          <div class="main">
+            <header class="topbar">
+              <div class="topbar-left">
+                <sp-action-button
+                  class="menu-toggle"
+                  quiet
+                  label="Open navigation"
+                  @click=${this.toggleMobileSidebar}
+                >
+                  <sp-icon-menu slot="icon"></sp-icon-menu>
+                </sp-action-button>
+                <sp-search
+                  label="Search projects, tasks, tickets, and backlog"
+                  placeholder="Search Daily Digest…"
+                  .value=${this.searchQuery}
+                  @input=${this.handleSearchInput}
+                ></sp-search>
+              </div>
+              <sp-action-button
+                class="calendar-toggle"
+                quiet
+                size="m"
+                label="Open my meetings calendar"
+                @click=${this.toggleMeetingsPanel}
               >
-                <sp-icon-folder slot="icon"></sp-icon-folder>
-              </ue-sidenav-item>
-            </ue-sidenav>
-            <div
-              class="content"
-              style=${this.colorMode === "dark" && "background: #181818"}
-            >
-              ${this.renderRouteContent()}
-            </div>
+                <sp-icon-calendar slot="icon"></sp-icon-calendar>
+              </sp-action-button>
+            </header>
+
+            <div class="content">${this.renderRouteContent()}</div>
           </div>
         </div>
+        <meetings-panel
+          ?open=${this.meetingsPanelOpen}
+          @close-panel=${this.closeMeetingsPanel}
+        ></meetings-panel>
+        <toast-manager></toast-manager>
       </sp-theme>
     `;
   }
@@ -235,3 +440,6 @@ declare global {
     "app-root": App;
   }
 }
+
+// Ensure the store module is evaluated (seeds/loads data) before first paint.
+void store;

@@ -1,6 +1,57 @@
 @import url("https://use.typekit.net/uma8ayv.css");
 
+:root {
+  --dd-bg: #eaf5ee;
+  --dd-sidebar-bg: #0f2e22;
+  --dd-sidebar-text: #eaf3ec;
+  --dd-sidebar-text-muted: rgba(234, 243, 236, 0.62);
+  --dd-card: rgba(255, 255, 255, 0.72);
+  --dd-card-solid: #ffffff;
+  --dd-column-bg: rgba(255, 255, 255, 0.45);
+  --dd-border: rgba(15, 43, 30, 0.1);
+  --dd-text: #16281d;
+  --dd-text-muted: #5c6e63;
+  --dd-accent: #2f6f52;
+  --dd-accent-light: #a3e6c2;
+  --dd-pill-bg: #ffffff;
+  --dd-chart-completed: #2f6f52;
+  --dd-chart-completed-light: #b7e3c9;
+  --dd-chart-ongoing: #d9a441;
+  --dd-chart-ongoing-light: #f6dfae;
+  --dd-chart-at-risk: #c1503f;
+  --dd-chart-at-risk-light: #f2c3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
   font-family: adobe-clean, sans-serif;
+  color: var(--dd-text);
+  background: var(--dd-bg);
+}
+
+#app-wrapper,
+app-wrapper,
+app-root {
+  display: block;
+  min-height: 100vh;
+}
+
+.native-date {
+  font-family: adobe-clean, sans-serif;
+  font-size: 14px;
+  color: var(--dd-text);
+  background: #ffffff;
+  border: 1px solid var(--dd-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.native-date:focus-visible {
+  outline: 2px solid var(--dd-accent);
+  outline-offset: 1px;
 }
