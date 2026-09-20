@@ -8,6 +8,15 @@ import "@spectrum-web-components/icons-workflow/icons/sp-icon-calendar.js";
 import { StoreConnectedElement } from "./StoreConnectedElement.js";
 import { store } from "../../store/store.js";
 import { formatTime12h, meetingColorTokens } from "../../utils/format.js";
+import {
+  connectOutlookCalendar,
+  disconnectOutlookCalendar,
+  fetchOutlookMeetings,
+  getConnectedOutlookAccount,
+  type OutlookAccount,
+  type OutlookMeeting,
+} from "../../services/outlookCalendar.js";
+import type { Meeting } from "../../types.js";
 
 const WEEKDAY_LABELS = ["S", "M", "T", "W", "T", "F", "S"];
 const WEEKDAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -51,6 +60,18 @@ export class MeetingsPanel extends StoreConnectedElement {
 
   @state()
   private viewMonth = new Date().getMonth();
+
+  @state()
+  private outlookAccount: OutlookAccount | null = null;
+
+  @state()
+  private outlookMeetings: OutlookMeeting[] = [];
+
+  @state()
+  private calendarLoading = false;
+
+  @state()
+  private calendarError = "";
 
   static override styles = css`
     :host {
@@ -123,6 +144,52 @@ export class MeetingsPanel extends StoreConnectedElement {
       display: flex;
       flex-direction: column;
       gap: 20px;
+    }
+
+    .connection-card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--dd-border);
+      border-radius: 12px;
+      background: var(--dd-pill-bg);
+    }
+
+    .connection-copy {
+      min-width: 0;
+    }
+
+    .connection-copy strong,
+    .connection-copy span {
+      display: block;
+    }
+
+    .connection-copy strong {
+      font-size: 13px;
+    }
+
+    .connection-copy span {
+      margin-top: 2px;
+      color: var(--dd-text-muted);
+      font-size: 12px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .connection-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-self: flex-end;
+    }
+
+    .connection-error {
+      margin: 0;
+      color: var(--spectrum-negative-color-900, #b40000);
+      font-size: 12px;
+      line-height: 1.4;
     }
 
     .month-nav {
@@ -254,6 +321,17 @@ export class MeetingsPanel extends StoreConnectedElement {
       color: var(--dd-text-muted);
     }
 
+    .meeting-link {
+      color: var(--dd-accent);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .meeting-link:hover {
+      text-decoration: underline;
+    }
+
     .empty-state {
       text-align: center;
       color: var(--dd-text-muted);
@@ -262,8 +340,85 @@ export class MeetingsPanel extends StoreConnectedElement {
     }
   `;
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    void this.initializeOutlook();
+  }
+
   private close(): void {
     this.dispatchEvent(new CustomEvent("close-panel"));
+  }
+
+  private async initializeOutlook(): Promise<void> {
+    try {
+      this.outlookAccount = await getConnectedOutlookAccount();
+      if (this.outlookAccount) {
+        await this.loadOutlookMeetings();
+      }
+    } catch (error) {
+      this.calendarError = this.errorMessage(error);
+    }
+  }
+
+  private monthRange(): { start: Date; end: Date } {
+    return {
+      start: new Date(this.viewYear, this.viewMonth, 1),
+      end: new Date(this.viewYear, this.viewMonth + 1, 1),
+    };
+  }
+
+  private errorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      if (error.message.includes("popup_window_error")) {
+        return "Microsoft sign-in could not open. Allow popups for this site and try again.";
+      }
+      if (error.message.includes("AADSTS")) {
+        return "Microsoft sign-in was not completed. Check the app registration and calendar permissions.";
+      }
+      return error.message;
+    }
+    return "The Outlook calendar could not be loaded.";
+  }
+
+  private async connectOutlook(): Promise<void> {
+    this.calendarLoading = true;
+    this.calendarError = "";
+    try {
+      this.outlookAccount = await connectOutlookCalendar();
+      await this.loadOutlookMeetings(true);
+    } catch (error) {
+      this.calendarError = this.errorMessage(error);
+    } finally {
+      this.calendarLoading = false;
+    }
+  }
+
+  private async disconnectOutlook(): Promise<void> {
+    this.calendarLoading = true;
+    this.calendarError = "";
+    try {
+      await disconnectOutlookCalendar();
+      this.outlookAccount = null;
+      this.outlookMeetings = [];
+    } catch (error) {
+      this.calendarError = this.errorMessage(error);
+    } finally {
+      this.calendarLoading = false;
+    }
+  }
+
+  private async loadOutlookMeetings(interactive = false): Promise<void> {
+    if (!this.outlookAccount) return;
+    this.calendarLoading = true;
+    this.calendarError = "";
+    try {
+      const { start, end } = this.monthRange();
+      this.outlookMeetings = await fetchOutlookMeetings(start, end, interactive);
+    } catch (error) {
+      this.calendarError = this.errorMessage(error);
+    } finally {
+      this.calendarLoading = false;
+    }
   }
 
   private goToPreviousMonth(): void {
@@ -273,6 +428,7 @@ export class MeetingsPanel extends StoreConnectedElement {
     } else {
       this.viewMonth -= 1;
     }
+    void this.loadOutlookMeetings();
   }
 
   private goToNextMonth(): void {
@@ -282,14 +438,19 @@ export class MeetingsPanel extends StoreConnectedElement {
     } else {
       this.viewMonth += 1;
     }
+    void this.loadOutlookMeetings();
   }
 
   private selectDay(day: number): void {
     this.selectedDate = toISODate(this.viewYear, this.viewMonth, day);
   }
 
+  private displayedMeetings(): Array<Meeting | OutlookMeeting> {
+    return this.outlookAccount ? this.outlookMeetings : store.data.meetings;
+  }
+
   private meetingDatesInView(): Set<string> {
-    return new Set(store.data.meetings.map((m) => m.date));
+    return new Set(this.displayedMeetings().map((m) => m.date));
   }
 
   private renderDays() {
@@ -333,7 +494,7 @@ export class MeetingsPanel extends StoreConnectedElement {
   }
 
   override render() {
-    const meetingsForDay = store.data.meetings
+    const meetingsForDay = this.displayedMeetings()
       .filter((m) => m.date === this.selectedDate)
       .slice()
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
@@ -352,6 +513,56 @@ export class MeetingsPanel extends StoreConnectedElement {
           </sp-action-button>
         </div>
         <div class="panel-body">
+          <div class="connection-card">
+            <div class="connection-copy">
+              ${this.outlookAccount
+                ? html`
+                    <strong>Outlook calendar connected</strong>
+                    <span>${this.outlookAccount.name} · ${this.outlookAccount.username}</span>
+                  `
+                : html`
+                    <strong>View your Adobe work meetings in Daily Digest</strong>
+                  `}
+            </div>
+            <div class="connection-actions">
+              ${this.outlookAccount
+                ? html`
+                    <sp-button
+                      size="s"
+                      variant="secondary"
+                      ?pending=${this.calendarLoading}
+                      ?disabled=${this.calendarLoading}
+                      @click=${() => this.loadOutlookMeetings(true)}
+                    >
+                      Refresh
+                    </sp-button>
+                    <sp-button
+                      size="s"
+                      variant="secondary"
+                      quiet
+                      ?disabled=${this.calendarLoading}
+                      @click=${this.disconnectOutlook}
+                    >
+                      Disconnect
+                    </sp-button>
+                  `
+                : html`
+                    <sp-button
+                      size="s"
+                      variant="accent"
+                      ?pending=${this.calendarLoading}
+                      ?disabled=${this.calendarLoading}
+                      @click=${this.connectOutlook}
+                    >
+                      Connect calendar
+                    </sp-button>
+                  `}
+            </div>
+            ${this.calendarError
+              ? html`<p class="connection-error" role="alert">${this.calendarError}</p>`
+              : ""}
+          </div>
+
           <div>
             <div class="month-nav">
               <sp-action-button quiet size="s" label="Previous month" @click=${this.goToPreviousMonth}>
@@ -384,16 +595,34 @@ export class MeetingsPanel extends StoreConnectedElement {
                     const project = meeting.projectId
                       ? store.data.projects.find((p) => p.id === meeting.projectId)
                       : null;
+                    const outlookMeeting = "isAllDay" in meeting ? meeting : null;
                     return html`
                       <div class="meeting-card" style="background:${tokens.bg};">
                         <span class="meeting-time"
-                          >${formatTime12h(meeting.startTime)}<br />${formatTime12h(meeting.endTime)}</span
+                          >${outlookMeeting?.isAllDay
+                            ? "All day"
+                            : html`${formatTime12h(meeting.startTime)}<br />${formatTime12h(meeting.endTime)}`}</span
                         >
                         <div class="meeting-body">
                           <span class="meeting-title" style="color:${tokens.text};"
                             >${meeting.title}</span
                           >
                           ${project ? html`<span class="meeting-project">${project.name}</span>` : ""}
+                          ${outlookMeeting?.location
+                            ? html`<span class="meeting-project">${outlookMeeting.location}</span>`
+                            : ""}
+                          ${outlookMeeting?.webLink
+                            ? html`
+                                <a
+                                  class="meeting-link"
+                                  href=${outlookMeeting.webLink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                >
+                                  Open in Outlook
+                                </a>
+                              `
+                            : ""}
                         </div>
                       </div>
                     `;
